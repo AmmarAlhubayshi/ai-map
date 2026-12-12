@@ -1,0 +1,609 @@
+{
+ "version": "badge-cases-v1",
+ "standard": "di-badges-v1",
+ "cases": [
+  {
+   "id": "b01-all-gold",
+   "description": "Dense, well-mapped district meets every gold threshold.",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 95,
+      "500": 95,
+      "800": 95
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 92,
+      "500": 92,
+      "800": 92
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 97,
+      "500": 97,
+      "800": 97
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 93,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 6,
+     "share_by_radius_m": {
+      "300": 91,
+      "500": 98,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "health_access": "gold",
+    "education_access": "gold",
+    "daily_needs": "gold",
+    "transit_access": "gold",
+    "green_access": "gold",
+    "complete_neighbourhood": "gold",
+    "mapping_completeness": "gold"
+   }
+  },
+  {
+   "id": "b02-exact-thresholds",
+   "description": "Values exactly on 90, 75 and 50 earn the tier (inclusive).",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 90,
+      "500": 90,
+      "800": 90
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 75,
+      "500": 75,
+      "800": 75
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 50,
+      "500": 50,
+      "800": 50
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 93,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 6,
+     "share_by_radius_m": {
+      "300": 91,
+      "500": 98,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "health_access": "gold",
+    "education_access": "silver",
+    "daily_needs": "bronze",
+    "complete_neighbourhood": "silver"
+   }
+  },
+  {
+   "id": "b03-just-below",
+   "description": "49.9% with enough mapped features is a measured failure.",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 95,
+      "500": 95,
+      "800": 95
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 92,
+      "500": 92,
+      "800": 92
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 49.9,
+      "500": 49.9,
+      "800": 49.9
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 93,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 6,
+     "share_by_radius_m": {
+      "300": 91,
+      "500": 98,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "daily_needs": "none",
+    "complete_neighbourhood": "silver"
+   },
+   "first_reason_contains": "احتياجات يومية: 49.9%"
+  },
+  {
+   "id": "b04-sparse-not-failure",
+   "description": "Low coverage with only 2 mapped parks is insufficient data, never a failure.",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 95,
+      "500": 95,
+      "800": 95
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 92,
+      "500": 92,
+      "800": 92
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 97,
+      "500": 97,
+      "800": 97
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 93,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 2,
+     "share_by_radius_m": {
+      "300": 20,
+      "500": 35,
+      "800": 40
+     }
+    }
+   },
+   "expected": {
+    "green_access": "insufficient_data",
+    "mapping_completeness": "silver"
+   }
+  },
+  {
+   "id": "b05-sparse-but-covering",
+   "description": "Few features that still cover the area earn the badge.",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 95,
+      "500": 95,
+      "800": 95
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 92,
+      "500": 92,
+      "800": 92
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 97,
+      "500": 97,
+      "800": 97
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 93,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 2,
+     "share_by_radius_m": {
+      "300": 92,
+      "500": 95,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "green_access": "gold",
+    "mapping_completeness": "silver"
+   }
+  },
+  {
+   "id": "b06-radius-matters",
+      "description": "Prototype distances are inspired by SDG/WHO references; they use straight-line neighborhood-area samples, not official population or walking-network measures.",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 95,
+      "500": 95,
+      "800": 95
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 92,
+      "500": 92,
+      "800": 92
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 97,
+      "500": 97,
+      "800": 97
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 60,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 8,
+     "share_by_radius_m": {
+      "300": 40,
+      "500": 90,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "transit_access": "bronze",
+    "green_access": "none"
+   }
+  },
+  {
+   "id": "b07-null-share",
+   "description": "A boundary with no sample points has no measurement.",
+   "indicators": {
+    "health": {
+     "mapped_count": 0,
+     "share_by_radius_m": {
+      "300": null,
+      "500": null,
+      "800": null
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 92,
+      "500": 92,
+      "800": 92
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 97,
+      "500": 97,
+      "800": 97
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 93,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 6,
+     "share_by_radius_m": {
+      "300": 91,
+      "500": 98,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "health_access": "insufficient_data",
+    "mapping_completeness": "silver"
+   }
+  },
+  {
+   "id": "b08-missing-indicator",
+   "description": "An indicator missing from the report is insufficient data, not zero.",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 95,
+      "500": 95,
+      "800": 95
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 92,
+      "500": 92,
+      "800": 92
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 97,
+      "500": 97,
+      "800": 97
+     }
+    },
+    "parks": {
+     "mapped_count": 6,
+     "share_by_radius_m": {
+      "300": 91,
+      "500": 98,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "transit_access": "insufficient_data",
+    "complete_neighbourhood": "silver",
+    "mapping_completeness": "silver"
+   }
+  },
+  {
+   "id": "b09-composite-bronze",
+   "description": "Three services at silver or better give a bronze complete-neighbourhood badge.",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 60,
+      "500": 60,
+      "800": 60
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 55,
+      "500": 55,
+      "800": 55
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 97,
+      "500": 97,
+      "800": 97
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 93,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 6,
+     "share_by_radius_m": {
+      "300": 91,
+      "500": 98,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "complete_neighbourhood": "bronze"
+   }
+  },
+  {
+   "id": "b10-composite-insufficient",
+   "description": "Two strong services plus unknowns cannot fail the district.",
+   "indicators": {
+    "health": {
+     "mapped_count": 1,
+     "share_by_radius_m": {
+      "300": 10,
+      "500": 10,
+      "800": 10
+     }
+    },
+    "education": {
+     "mapped_count": 1,
+     "share_by_radius_m": {
+      "300": 10,
+      "500": 10,
+      "800": 10
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 60,
+      "500": 60,
+      "800": 60
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 99,
+      "500": 93,
+      "800": 99
+     }
+    },
+    "parks": {
+     "mapped_count": 6,
+     "share_by_radius_m": {
+      "300": 91,
+      "500": 98,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "complete_neighbourhood": "insufficient_data",
+    "mapping_completeness": "bronze"
+   }
+  },
+  {
+   "id": "b11-composite-fail",
+   "description": "Measured weak coverage everywhere fails the composite.",
+   "indicators": {
+    "health": {
+     "mapped_count": 12,
+     "share_by_radius_m": {
+      "300": 40,
+      "500": 40,
+      "800": 40
+     }
+    },
+    "education": {
+     "mapped_count": 10,
+     "share_by_radius_m": {
+      "300": 30,
+      "500": 30,
+      "800": 30
+     }
+    },
+    "food": {
+     "mapped_count": 20,
+     "share_by_radius_m": {
+      "300": 45,
+      "500": 45,
+      "800": 45
+     }
+    },
+    "transit": {
+     "mapped_count": 25,
+     "share_by_radius_m": {
+      "300": 60,
+      "500": 55,
+      "800": 60
+     }
+    },
+    "parks": {
+     "mapped_count": 6,
+     "share_by_radius_m": {
+      "300": 91,
+      "500": 98,
+      "800": 99
+     }
+    }
+   },
+   "expected": {
+    "complete_neighbourhood": "none",
+    "transit_access": "bronze"
+   }
+  },
+  {
+   "id": "b12-unmapped-district",
+   "description": "Almost nothing mapped: every negative is withheld, mapping badge fails.",
+   "indicators": {
+    "health": {
+     "mapped_count": 1,
+     "share_by_radius_m": {
+      "300": 0,
+      "500": 0,
+      "800": 0
+     }
+    },
+    "education": {
+     "mapped_count": 1,
+     "share_by_radius_m": {
+      "300": 0,
+      "500": 0,
+      "800": 0
+     }
+    },
+    "food": {
+     "mapped_count": 1,
+     "share_by_radius_m": {
+      "300": 0,
+      "500": 0,
+      "800": 0
+     }
+    },
+    "transit": {
+     "mapped_count": 1,
+     "share_by_radius_m": {
+      "300": 0,
+      "500": 0,
+      "800": 0
+     }
+    },
+    "parks": {
+     "mapped_count": 1,
+     "share_by_radius_m": {
+      "300": 0,
+      "500": 0,
+      "800": 0
+     }
+    }
+   },
+   "expected": {
+    "health_access": "insufficient_data",
+    "green_access": "insufficient_data",
+    "complete_neighbourhood": "insufficient_data",
+    "mapping_completeness": "none"
+   },
+   "first_reason_contains": "خريطة مكتملة"
+  }
+ ]
+}
