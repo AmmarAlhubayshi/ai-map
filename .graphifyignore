@@ -1,0 +1,9 @@
+docs/
+data/
+*.md
+world-forge/
+2d-ai-orchestrator/
+graphify-out/
+.venv/
+.district_agent/
+node_modules/

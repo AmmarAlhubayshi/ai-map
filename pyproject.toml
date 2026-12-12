@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "district-intelligence-agent"
+version = "0.1.0"
+description = "A source-grounded, global neighborhood analysis agent"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["graphifyy>=0.9.85"]
+
+[project.scripts]
+district-agent = "district_agent.cli:main"
+district-agent-eval = "district_agent.benchmark:main"
+district-agent-web = "district_agent.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+district_agent = ["rubric_v1.json", "rubric_v2.json", "badge_standard_v1.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,18 @@
+# Graphify artifacts are local and regenerated from source code.
+graphify-out/
+.district_agent/
+
+# Local secrets and environment settings
+.env
+.env.*
+!.env.example
+
+# Common generated files
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+build/
+shots/review/
+*.png
