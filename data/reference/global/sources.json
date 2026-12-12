@@ -1,0 +1,98 @@
+{
+  "catalog_version": "global-sources-2026-10-12-v1",
+  "scope": "Global",
+  "source_policy": "A source marked connected has a working connector in this repository; cataloged means reviewed as a candidate only. Neither status means a criterion is calibrated or scored.",
+  "last_reviewed": "2026-10-12",
+  "sources": [
+    {
+      "id": "osm_overpass",
+      "name": "OpenStreetMap features via Overpass API",
+      "publisher": "OpenStreetMap contributors",
+      "url": "https://wiki.openstreetmap.org/wiki/Overpass_API",
+      "license": "ODbL 1.0; attribution © OpenStreetMap contributors",
+      "coverage": "Global, volunteer-mapped; completeness varies strongly by place and feature type",
+      "period": "Near real time at retrieval",
+      "resolution": "Vector features",
+      "criteria": ["basic_services", "environment_green"],
+      "integration": "connected",
+      "connector": "district_agent.providers.OverpassEvidenceProvider",
+      "limits": ["Absence of a mapped feature is not absence on the ground.", "Public Overpass instances are rate limited and not production infrastructure."]
+    },
+    {
+      "id": "osm_history_ohsome",
+      "name": "OpenStreetMap history statistics via ohsome API",
+      "publisher": "HeiGIT gGmbH (service); OpenStreetMap contributors (data)",
+      "url": "https://docs.ohsome.org/ohsome-api/v2/",
+      "license": "Data ODbL 1.0; service requires a free API key and is subject to quota",
+      "coverage": "Global OSM history",
+      "period": "Yearly series from 2016 to the latest processed month",
+      "resolution": "Vector features aggregated by area",
+      "criteria": ["evidence_coverage_audit"],
+      "integration": "connected",
+      "connector": "district_agent.osm_quality.OhsomeHistoryProvider",
+      "limits": ["Used only to judge mapping saturation, never as a score input.", "Bounding-box aggregation can include features outside the neighborhood polygon."]
+    },
+    {
+      "id": "sentinel_2_stac",
+      "name": "Copernicus Sentinel-2 L2A scene metadata via STAC",
+      "publisher": "European Union / Copernicus Data Space Ecosystem",
+      "url": "https://stac.dataspace.copernicus.eu/v1",
+      "license": "Copernicus open data terms; attribution required",
+      "coverage": "Global land, subject to cloud cover and revisit",
+      "period": "Recent scenes by capture date",
+      "resolution": "10/20/60 m bands",
+      "criteria": ["environment_green"],
+      "integration": "connected",
+      "connector": "district_agent.satellite.CopernicusSatelliteCatalog",
+      "limits": ["Metadata and previews only; no raster analysis yet.", "Cannot show sidewalks, alleys, crime or service quality."]
+    },
+    {
+      "id": "overture_places",
+      "name": "Overture Maps Places",
+      "publisher": "Overture Maps Foundation",
+      "url": "https://docs.overturemaps.org/guides/places",
+      "license": "CDLA Permissive 2.0 / Apache 2.0 depending on source; joining with OSM may require ODbL for the derivative database",
+      "coverage": "Global points of interest from multiple providers",
+      "period": "Monthly releases",
+      "resolution": "Point features with an existence confidence score (0-1)",
+      "criteria": ["basic_services"],
+      "integration": "cataloged",
+      "connector": null,
+      "limits": ["Confidence is about existence only and is not comparable across providers.", "Schema changes between releases (categories replaced by taxonomy in 2026); pin a release.", "Bulk access is via GeoParquet/DuckDB; adds a dependency that needs review."]
+    },
+    {
+      "id": "worldpop_100m",
+      "name": "WorldPop residential population grid",
+      "publisher": "WorldPop, University of Southampton",
+      "url": "https://hub.worldpop.org/",
+      "license": "CC BY 4.0 (check each product page)",
+      "coverage": "Global, modelled",
+      "period": "Annual estimates; check product year",
+      "resolution": "100 m grid",
+      "criteria": ["population_denominator"],
+      "integration": "cataloged",
+      "connector": null,
+      "limits": ["Modelled estimates with uncertainty; not a census count.", "Needed as the denominator for population-weighted access; not yet ingested."]
+    },
+    {
+      "id": "ohsome_quality_api",
+      "name": "ohsome quality API (OQAPI)",
+      "publisher": "HeiGIT gGmbH",
+      "url": "https://github.com/GIScience/ohsome-quality-api",
+      "license": "Service code AGPL-3.0; called as a remote API, not vendored",
+      "coverage": "Global OSM",
+      "period": "Current OSM history",
+      "resolution": "Indicators per area of interest",
+      "criteria": ["evidence_coverage_audit"],
+      "integration": "cataloged",
+      "connector": null,
+      "limits": ["Reference for a richer completeness indicator than osm-saturation-v0; compare before adopting."]
+    }
+  ],
+  "inspiration": [
+    {"project": "OSMnx", "url": "https://github.com/gboeing/osmnx", "license": "MIT", "use": "Pedestrian street-network download and network distance for a later mobility/access phase; dependency not added yet."},
+    {"project": "r5py", "url": "https://github.com/r5py/r5py", "license": "GPL-3.0-or-later or MIT", "use": "Multimodal travel-time matrices with GTFS for population-weighted access; needs Java and a dependency review."},
+    {"project": "ohsome quality API", "url": "https://github.com/GIScience/ohsome-quality-api", "license": "AGPL-3.0", "use": "Mapping-saturation idea behind osm-saturation-v0; remote service only."},
+    {"project": "15min City Score Toolkit", "url": "https://zenodo.org/doi/10.5281/zenodo.14231533", "license": "not stated on the record", "use": "Shows OSM-based proximity scoring tested on 112 cities; methodology reference only, nothing copied."}
+  ]
+}
