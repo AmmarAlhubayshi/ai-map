@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <title>District Intelligence Globe — منصة تقييم الأحياء الذكية</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css"
+        integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"
+          integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="stars" aria-hidden="true"></div>
+  <div id="map" role="region" aria-label="الكرة الأرضية التفاعلية"></div>
+
+  <!-- Map Top Controls -->
+  <div id="mapToolbar" class="map-toolbar" role="toolbar" aria-label="أدوات الخريطة">
+    <button id="resetWorldBtn" class="tool-btn" title="العودة للعرض العالمي للكرة الأرضية">🌐 كوكب الأرض</button>
+    <button id="projToggleBtn" class="tool-btn" title="التبديل بين العرض ثلاثي الأبعاد والثنائي">🗺️ ثنائي / مجسم</button>
+    <button id="lightweightToggleBtn" class="tool-btn" title="تفعيل الوضع الخفيف لتوفير الموارد">⚡ وضع خفيف</button>
+    <button id="legendToggleBtn" class="tool-btn" title="إظهار مفتاح الخريطة">📊 المفتاح</button>
+    <button id="openReportModalBtn" class="tool-btn highlight" title="تسجيل بلاغ أو رصد مخالفة جديدة">➕ بلاغ جديد</button>
+  </div>
+
+  <div id="hud" aria-live="polite">
+    <span class="hud-label">مستوى التفاصيل</span>
+    <strong id="hudLevel">الكوكب</strong>
+    <span id="hudZoom" class="hud-zoom"></span>
+  </div>
+
+  <!-- Map Floating Legend -->
+  <aside id="mapLegend" class="map-legend" hidden aria-label="مفتاح الخريطة">
+    <div class="legend-header">
+      <h4>مفتاح الخريطة والمؤشرات</h4>
+      <button id="closeLegendBtn" class="icon-btn" aria-label="إغلاق المفتاح">✕</button>
+    </div>
+    <div class="legend-section">
+      <span class="legend-title">تقييم جودة الحياة (من 100)</span>
+      <div class="legend-scale">
+        <span class="scale-item"><i style="background:#10ac84"></i> 85-100 ريادي</span>
+        <span class="scale-item"><i style="background:#54a0ff"></i> 70-84 مرتفع</span>
+        <span class="scale-item"><i style="background:#feca57"></i> 50-69 متوسط</span>
+        <span class="scale-item"><i style="background:#ff6b6b"></i> &lt; 50 أولوية تدخل</span>
+        <span class="scale-item"><i style="background:#8395a7"></i> غير متاح</span>
+      </div>
+    </div>
+    <div class="legend-section">
+      <span class="legend-title">سجل البلاغات والرصد</span>
+      <div class="legend-scale">
+        <span class="scale-item"><i class="pin-dot" style="background:#ff4757"></i> حرجة / مؤكدة</span>
+        <span class="scale-item"><i class="pin-dot" style="background:#ffa502"></i> قيد المعالجة</span>
+        <span class="scale-item"><i class="pin-dot" style="background:#10ac84"></i> تمت المعالجة</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Side Navigation & Control Panel -->
+  <aside id="panel" aria-label="لوحة التحكم">
+    <header>
+      <div class="brand"><span class="orb" aria-hidden="true"></span><h1>MADAR — مدار | NABDHORA</h1></div>
+      <p class="sub">منظومة الاستخبارات الجغرافية والتقييم الحضري متعدد المصادر — من الفضاء إلى الشارع.</p>
+    </header>
+
+    <!-- 3D Globe Visual Design Switcher -->
+    <div id="designSwitcherBar" class="design-switcher-bar">
+      <span class="switcher-title">🎨 النمط البصري:</span>
+      <button type="button" class="theme-pill-btn active" data-theme="realistic" title="الكرة الواقعية الاستخباراتية (Realistic GEOINT)">🌐 واقعي</button>
+      <button type="button" class="theme-pill-btn" data-theme="cartoon" title="عالم كارتوني ثلاثي الأبعاد مبهج (Cartoon World)">🎨 كارتون</button>
+      <button type="button" class="theme-pill-btn" data-theme="anime" title="عالم أنمي سايبربانك هولوغرافي (Anime Holographic)">⚡ أنمي</button>
+      <a href="designs/comparison.html" class="theme-pill-btn comp-link" target="_blank" title="مقارنة النماذج والمقاييس">📊 المقارنة</a>
+    </div>
+
+    <form id="search" autocomplete="off" role="search">
+      <label class="sr" for="q">ابحث عن حي أو مدينة</label>
+      <input id="q" name="place" type="search" placeholder="ابحث عن حي، مدينة، أو دولة..." autocomplete="off" required minlength="2" maxlength="200">
+      <button type="submit">بحث</button>
+    </form>
+
+    <!-- Global Neighborhoods Quick Access -->
+    <div class="global-pills-wrap">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+        <span class="pills-title">أطلس الأحياء العالمية:</span>
+        <select id="countryFilterSelect" class="select-sm" style="padding: 2px 6px; font-size: 11px;">
+          <option value="all">كل الدول (All)</option>
+          <option value="المملكة العربية السعودية">المملكة العربية السعودية</option>
+          <option value="الإمارات العربية المتحدة">الإمارات العربية المتحدة</option>
+          <option value="جمهورية مصر العربية">جمهورية مصر العربية</option>
+          <option value="المملكة المغربية">المملكة المغربية</option>
+          <option value="المملكة المتحدة">المملكة المتحدة</option>
+          <option value="فرنسا">فرنسا</option>
+          <option value="اليابان">اليابان</option>
+          <option value="الولايات المتحدة">الولايات المتحدة</option>
+        </select>
+      </div>
+      <div id="globalPills" class="global-pills"></div>
+    </div>
+
+    <p class="hint">أو قرّب الخريطة وانقر على أي حي على الكرة الأرضية (التقريب 12 فأكثر).</p>
+    
+    <details class="privacy-note">
+      <summary>الخصوصية ومصادر البيانات</summary>
+      <p>تعتمد المنصة على بيانات مفتوحة المصدر من OpenStreetMap ومشاهد Sentinel-2 وسجل البلاغات الميدانية. يُحسب التقييم حتمياً بناءً على معايير منشورة، ولا يختلق المساعد الذكي أرقاماً خارج الأدلة المسجلة.</p>
+    </details>
+
+    <nav class="tabs" role="tablist" aria-label="أقسام لوحة التحكم">
+      <button role="tab" id="tab-layers" aria-selected="true" aria-controls="pane-layers" tabindex="0">الطبقات</button>
+      <button role="tab" id="tab-assess" aria-selected="false" aria-controls="pane-assess" tabindex="-1">التقييم</button>
+      <button role="tab" id="tab-mobility" aria-selected="false" aria-controls="pane-mobility" tabindex="-1">الحركة</button>
+      <button role="tab" id="tab-satellites" aria-selected="false" aria-controls="pane-satellites" tabindex="-1">المدارات</button>
+      <button role="tab" id="tab-compliance" aria-selected="false" aria-controls="pane-compliance" tabindex="-1">المرصد</button>
+      <button role="tab" id="tab-badges" aria-selected="false" aria-controls="pane-badges" tabindex="-1">الأوسمة</button>
+      <button role="tab" id="tab-reports" aria-selected="false" aria-controls="pane-reports" tabindex="-1">البلاغات</button>
+      <button role="tab" id="tab-agent" aria-selected="false" aria-controls="pane-agent" tabindex="-1">المساعد</button>
+      <button role="tab" id="tab-analytics" aria-selected="false" aria-controls="pane-analytics" tabindex="-1">المقارنة</button>
+      <button role="tab" id="tab-timeline" aria-selected="false" aria-controls="pane-timeline" tabindex="-1">الذاكرة والزمن</button>
+      <button role="tab" id="tab-rd" aria-selected="false" aria-controls="pane-rd" tabindex="-1">مختبر التطوير R&D</button>
+      <button role="tab" id="tab-infra" aria-selected="false" aria-controls="pane-infra" tabindex="-1">البنية</button>
+      <button role="tab" id="tab-audit" aria-selected="false" aria-controls="pane-audit" tabindex="-1">التدقيق</button>
+      <button role="tab" id="tab-download" aria-selected="false" aria-controls="pane-download" tabindex="-1">تحميل المدينة</button>
+      <button role="tab" id="tab-districtsync" aria-selected="false" aria-controls="pane-districtsync" tabindex="-1">استخراج الأحياء</button>
+      <button role="tab" id="tab-settings" aria-selected="false" aria-controls="pane-settings" tabindex="-1">الأوزان</button>
+      <button role="tab" id="tab-legal" aria-selected="false" aria-controls="pane-legal" tabindex="-1">الترخيص</button>
+    </nav>
+
+    <ul id="results" hidden></ul>
+    
+    <section id="place" hidden>
+      <div class="place-header">
+        <h2 id="placeName"></h2>
+        <span id="placeScoreBadge" class="score-pill">—</span>
+      </div>
+      <p id="placeMeta" class="meta"></p>
+      <!-- District Photograph & Satellite Imagery Verification -->
+      <div id="districtPhotoContainer"></div>
+      <div id="agentSummary" class="agent-summary" hidden>
+        <h3>ملخص الوكيل الذكي للحي</h3>
+        <p id="agentSummaryText"></p>
+        <p id="agentSummaryMeta" class="meta"></p>
+      </div>
+      <div class="row-buttons">
+        <button id="assessBtn" class="primary">قيّم الحي</button>
+        <button id="flyBtn">جولة ثلاثية الأبعاد</button>
+        <button id="walkBtn">تجوّل في الشارع</button>
+        <button id="walk3dBtn" class="walk-3d-btn">🚶 المشي على الأقدام (WASD)</button>
+      </div>
+      <p class="meta street-links">صور شارع حقيقية من المساهمين: <span id="streetLinks"></span></p>
+    </section>
+    
+    <p id="status" role="status"></p>
+
+    <!-- Pane 1: Layers -->
+    <section id="pane-layers" role="tabpanel" aria-labelledby="tab-layers">
+      <div class="layer-section-title">طبقات الخريطة والمدينة</div>
+      <label class="toggle"><input type="checkbox" id="b3d" checked> مبانٍ ثلاثية الأبعاد (نسخة المدينة)</label>
+      <label class="toggle"><input type="checkbox" id="roads" checked> الطرق والسكك</label>
+      <label class="toggle"><input type="checkbox" id="labels" checked> الأسماء والمعالم</label>
+      <label class="toggle"><input type="checkbox" id="terrain"> التضاريس ثلاثية الأبعاد</label>
+      <label class="field">سنة الصورة الفضائية
+        <select id="year"></select>
+      </label>
+
+      <div class="layer-section-title" style="margin-top:12px;">طبقات الاستخبارات والرصد الحي</div>
+      <label class="toggle"><input type="checkbox" id="layerFlights" checked> ✈️ حركة الطيران المباشرة (OpenSky)</label>
+      <label class="toggle"><input type="checkbox" id="layerVessels" checked> 🚢 حركة السفن والملاحة (AIS Marine)</label>
+      <label class="toggle"><input type="checkbox" id="layerThermal" checked> 🔥 الرصد الحراري والحرائق (NASA FIRMS)</label>
+      <label class="toggle"><input type="checkbox" id="layerOrbits" checked> 🛰️ مسار مدار الأقمار (SGP4 Orbits)</label>
+      <label class="toggle"><input type="checkbox" id="layerChanges" checked> 📍 بطاقات مرصد التغيرات الفضائية</label>
+      <p class="meta">المباني من OSM وOverture؛ الصور من Sentinel-2 بدقة 10 م؛ بيانات الحركة والحرائق من مصادر حية مرخصة.</p>
+    </section>
+
+    <!-- Pane 2: Assessment -->
+    <section id="pane-assess" role="tabpanel" aria-labelledby="tab-assess" hidden>
+      <p id="assessEmpty" class="meta">اختر حياً: يُجلب الدليل مباشرة ويُقيَّم تلقائياً وفق محاور جودة الحياة.</p>
+      <div id="report" hidden>
+        <!-- Overall Quality Scorecard -->
+        <div class="verdict qol-verdict">
+          <div class="score-circle">
+            <span class="score" id="overallScore">—</span>
+            <span class="score-max">/ 100</span>
+          </div>
+          <div class="verdict-details">
+            <strong id="qolRatingLabel">درجة جودة الحياة</strong>
+            <p id="overallReason"></p>
+            <div class="completeness-bar-wrap">
+              <span class="meta">مستوى اكتمال البيانات: <strong id="completenessVal">100%</strong></span>
+              <div class="progress-bar"><div id="completenessFill" class="progress-fill" style="width: 100%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Pillars Breakdown -->
+        <div class="pillars-section">
+          <h3>محاور جودة الحياة الستة</h3>
+          <div id="pillarsList" class="pillars-list"></div>
+        </div>
+
+        <!-- Spatial Indicators -->
+        <h3>مؤشرات الوصول المقاسة (OSM)</h3>
+        <p class="meta">نسبة مساحة الحي الواقعة ضمن مسافة المشي القياسية من المعالم المسجلة.</p>
+        <div id="indicators"></div>
+
+        <!-- Issues and Gaps -->
+        <h3>حدود لم تتحقق أو أدلة ناقصة</h3>
+        <ol id="reasons" class="reasons"></ol>
+
+        <div class="row-buttons">
+          <button id="cardBtn">تنزيل بطاقة الحي (صورة)</button>
+          <button id="download">تنزيل التقرير JSON</button>
+        </div>
+        <button id="openUnassessedReportBtn" class="small-btn primary" style="margin-top:10px; width:100%; display:flex; justify-content:center; align-items:center; gap:6px;">📑 تقرير الأحياء غير المقيمة وأسباب الحجب (D-024 Audit)</button>
+
+        <details class="formula-details" style="margin-top:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 12px;">
+          <summary style="cursor:pointer; font-weight:600; font-size:13px; color:#60a5fa;">📐 المنهجية الرياضية وحساب التنوع (Shannon Entropy & Decay)</summary>
+          <div style="margin-top:8px; font-size:12px; line-height:1.6; color:#cbd5e1;">
+            <p><strong>الدرجة الموزونة:</strong> S = Σ(w_i · s_i) / Σ(w_i) مع استبعاد المعايير الناقصة دون افتراضها صفراً (معيار D-024).</p>
+            <p><strong>عتبة النشر المعتمدة:</strong> يشترط توفر بيانات بنسبة لا تقل عن 50% من مجموع الأوزان لنشر التقييم.</p>
+            <p><strong>تنوع الخدمات (Shannon-Wiener Entropy):</strong> H = -Σ p_i · ln(p_i) / ln(k) لمنع التشويه الناتج عن تركز نشاط أحادي.</p>
+            <p><strong>التناقص المسافي (Distance Decay):</strong> تقييم وصول كامل (1.0) حتى النطاق المثالي (WHO 300م / SDG 500م)، ثم تناقص خطي حتى المدى الأقصى.</p>
+          </div>
+        </details>
+
+        <h3>المعايير المؤسسية (Rubric)</h3>
+        <table id="criteria"><thead><tr><th>المعيار</th><th>الوزن</th><th>الدليل</th><th>الدرجة</th></tr></thead><tbody></tbody></table>
+        
+        <h3>تحذيرات وضوابط</h3>
+        <ul id="warnings"></ul>
+        <p id="provenance" class="meta"></p>
+      </div>
+
+      <details id="standard">
+        <summary>منهجية التقييم وضوابط العدالة</summary>
+        <ol>
+          <li>التقييم حتمي بقواعد معلنة ولا يقرره نموذج لغوي.</li>
+          <li>لا يُمنح حي تقييماً منخفضاً لمجرد نقص البيانات، ونقص البيانات «غير متاح» وليس صفراً.</li>
+          <li>كثرة البلاغات لا تعني بالضرورة سوء الحي؛ بل قد تعكس ارتفاع الوعي والمشاركة المجتمعية.</li>
+          <li>الأمان وأسعار السكن لا تُستنتج من الخرائط أو الصور الجوية.</li>
+          <li>كل رقم مربوط بمصدره وتاريخه ومقامه المكاني.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- Pane Mobility: Global Mobility Intelligence Center -->
+    <section id="pane-mobility" role="tabpanel" aria-labelledby="tab-mobility" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">✈️</span>
+        <div>
+          <h3>مركز ذكاء الحركة والتنقل العالمي</h3>
+          <p class="meta">تتبع مباشر للرحلات الجوية (OpenSky) وحركة الملاحة والسفن (AIS) مع محرك كشف الشذوذ الحركي.</p>
+        </div>
+      </div>
+
+      <div class="live-stream-header">
+        <div class="live-pulse-badge">
+          <span class="live-led-dot"></span>
+          <span id="mobLiveStatus">بث حي مباشر (تحديث تلقائي كل 10 ثوانٍ)</span>
+        </div>
+        <button id="refreshMobilityBtn" class="small-btn primary">تحديث يدوي 🔄</button>
+      </div>
+
+      <div class="stats-mini-grid">
+        <div class="stat-mini-card blue">
+          <span class="stat-num" id="mobAircraftCount">0</span>
+          <span class="stat-lbl">طائرات نشطة</span>
+        </div>
+        <div class="stat-mini-card green">
+          <span class="stat-num" id="mobVesselsCount">0</span>
+          <span class="stat-lbl">سفن وملاحة</span>
+        </div>
+        <div class="stat-mini-card orange">
+          <span class="stat-num" id="mobAnomaliesCount">0</span>
+          <span class="stat-lbl">تنبيهات حركية</span>
+        </div>
+      </div>
+
+      <!-- Mobility Filters -->
+      <div class="mobility-filters-bar">
+        <label class="field" style="flex: 1 1 48%;">بحث حركة الطيران
+          <input type="search" id="mobFlightSearch" placeholder="بحث بالنداء، رمز ICAO24، أو المشغل..." class="input-sm">
+        </label>
+        <label class="field" style="flex: 1 1 48%;">بحث الملاحة البحرية
+          <input type="search" id="mobVesselSearch" placeholder="بحث برقم MMSI، اسم السفينة، الوجهة، أو العلم..." class="input-sm">
+        </label>
+        <label class="field">حالة الإرسال ADS-B
+          <select id="mobStatusFilter" class="select-sm">
+            <option value="all">كافة الحالات (All)</option>
+            <option value="live">LIVE مباشر (&lt;120 ث)</option>
+            <option value="delayed">DELAYED متأخر (120-900 ث)</option>
+            <option value="stale">STALE منقطع مجمد (&gt;900 ث)</option>
+          </select>
+        </label>
+        <label class="field">حالة إرسال AIS (سفن)
+          <select id="mobVesselStatusFilter" class="select-sm">
+            <option value="all">كافة الحالات (All)</option>
+            <option value="live">LIVE مباشر (&lt;300 ث)</option>
+            <option value="delayed">DELAYED متأخر (300-1800 ث)</option>
+            <option value="stale">STALE منقطع مجمد (&gt;1800 ث)</option>
+          </select>
+        </label>
+        <label class="field">نطاق الارتفاع (طيران)
+          <select id="mobAltitudeFilter" class="select-sm">
+            <option value="all">كافة الارتفاعات (All)</option>
+            <option value="low">منخفض (&lt; 1500 م)</option>
+            <option value="mid">متوسط (1500 - 6000 م)</option>
+            <option value="high">مرتفع (&gt; 6000 م)</option>
+          </select>
+        </label>
+        <label class="field">نوع السفينة (بحري)
+          <select id="mobVesselTypeFilter" class="select-sm">
+            <option value="all">كافة السفن (All)</option>
+            <option value="Tanker">ناقلات نفط Tanker</option>
+            <option value="Cargo">بضائع Cargo</option>
+            <option value="Bulk Carrier">صب Bulk Carrier</option>
+            <option value="Container Ship">حاويات Container</option>
+          </select>
+        </label>
+        <label class="field">سرعة الإبحار (عقدة)
+          <select id="mobVesselSpeedFilter" class="select-sm">
+            <option value="all">كافة السرعات (All)</option>
+            <option value="moored">راسية / بطيئة (&lt; 1 عقدة)</option>
+            <option value="cruising">إبحار تجاري (1 - 15 عقدة)</option>
+            <option value="fast">إبحار سريع (&gt; 15 عقدة)</option>
+          </select>
+        </label>
+        <label class="toggle" style="margin-top: 4px;">
+          <input type="checkbox" id="mobAnomalyOnly"> التنبيهات والشذوذ فقط
+        </label>
+      </div>
+
+      <div class="mobility-subhead">
+        <h4>وحدة تحليل التحركات غير المعتادة والرادار الحركي (Kinematic Anomaly Engine)</h4>
+      </div>
+
+      <!-- Motion Alerts Executive KPIs & Filter Bar -->
+      <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px;">
+        <div class="kpi-card" style="padding: 6px 8px;">
+          <span class="meta" style="font-size:0.75rem;">⚡ غير معتادة</span>
+          <strong id="mobAlertsUnusualCount" style="color: #ffaa44; font-size:1.1rem;">0</strong>
+        </div>
+        <div class="kpi-card" style="padding: 6px 8px;">
+          <span class="meta" style="font-size:0.75rem;">📡 تقنية</span>
+          <strong id="mobAlertsTechCount" style="color: #64b5f6; font-size:1.1rem;">0</strong>
+        </div>
+        <div class="kpi-card" style="padding: 6px 8px;">
+          <span class="meta" style="font-size:0.75rem;">⏳ قيد المراجعة</span>
+          <strong id="mobAlertsPendingCount" style="color: #ffd54f; font-size:1.1rem;">0</strong>
+        </div>
+        <div class="kpi-card" style="padding: 6px 8px;">
+          <span class="meta" style="font-size:0.75rem;">✅ تم التحقق</span>
+          <strong id="mobAlertsVerifiedCount" style="color: #81c784; font-size:1.1rem;">0</strong>
+        </div>
+      </div>
+
+      <div class="field-row" style="gap: 6px; margin-bottom: 8px;">
+        <input type="text" id="mobAlertSearch" placeholder="بحث في التنبيهات (معرّف/قاعدة)..." class="input-sm" style="flex:1;" />
+        <select id="mobAlertCategoryFilter" class="select-sm">
+          <option value="all">كافة التصنيفات</option>
+          <option value="unusual_movement">⚡ أنماط حركة غير معتادة</option>
+          <option value="technical_telemetry">📡 تنبيهات تقنية (انقطاع/تقادم)</option>
+        </select>
+        <select id="mobAlertStatusFilter" class="select-sm">
+          <option value="all">كافة الحالات</option>
+          <option value="pending_review">⏳ قيد المراجعة</option>
+          <option value="verified">✅ تم التحقق</option>
+          <option value="dismissed">❌ مستبعد</option>
+        </select>
+      </div>
+
+      <div id="mobilityAnomaliesList" class="mobility-list"></div>
+
+      <div class="mobility-subhead" style="margin-top:14px;">
+        <h4>رحلات الطيران المباشرة (انقر للتتبع ثلاثي الأبعاد والمسار)</h4>
+      </div>
+      <div id="mobilityFlightsList" class="mobility-list"></div>
+
+      <div class="mobility-subhead" style="margin-top:14px;">
+        <h4>السفن والملاحة البحرية المباشرة (AIS Marine)</h4>
+      </div>
+      <div id="mobilityVesselsList" class="mobility-list"></div>
+
+      <div class="warning-callout">
+        <strong>إخلاء مسؤولية وضوابط الرصد ومكافحة الانتحال:</strong>
+        بيانات الحركة مجمعة من شبكات رصد مفتوحة ومرخصة (OpenSky وAIS). عند انقطاع بث جهاز الإرسال والاستقبال تُصنف البيانات كـ «منقطعة/مجمدة» ولا تُختلق مسارات وهمية حركية. التنبيهات الحركية مؤشرات إحصائية تتطلب التحقق من برج المراقبة (ATC / Coast Guard).
+      </div>
+    </section>
+
+    <!-- Pane Satellites: Satellite Intelligence & Orbit Tracker -->
+    <section id="pane-satellites" role="tabpanel" aria-labelledby="tab-satellites" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">🛰️</span>
+        <div>
+          <h3>الاستخبارات الفضائية وتتبع المدارات</h3>
+          <p class="meta">استكشاف STAC متعدد المستشعرات (Sentinel-2, SAR, Landsat) ونموذج التنبؤ بالمرور المداري SGP4.</p>
+        </div>
+      </div>
+
+      <div class="orbit-prediction-card">
+        <h4>توقع المرور المداري القادم للحي النشط</h4>
+        <p class="meta">حساب مسار الأقمار فوق الإحداثيات المحددة عبر العناصر المدارية (TLE):</p>
+        <div id="satellitePassesList" class="satellite-passes-list"></div>
+      </div>
+
+      <h3>المقارنة السنوية والمزج بين المشاهد (Sentinel-2)</h3>
+      <p class="meta">فسيفساء سنوية خالية من السحب بدقة 10 م. حرّك المؤشر للمزج وكشف التغير العمراني والأخضر.</p>
+      <div class="compare-years">
+        <label class="field">من <select id="yearA"></select></label>
+        <label class="field">إلى <select id="yearB"></select></label>
+      </div>
+      <input id="blend" type="range" min="0" max="100" value="0" aria-label="المزج بين السنتين">
+      <div class="blend-labels"><span id="blendA"></span><span id="blendB"></span></div>
+
+      <h3>بحث مشاهد الأقمار الصناعية (STAC Earth Search)</h3>
+      <div class="row-buttons">
+        <label class="field">الفترة <select id="days"><option value="30">30 يوماً</option><option value="90" selected>90 يوماً</option><option value="365">سنة</option></select></label>
+        <label class="field">غيوم ≤ <select id="cloud"><option>10</option><option selected>20</option><option>50</option></select>%</label>
+        <button id="scenesBtn" class="primary">ابحث عن المشاهد</button>
+      </div>
+      <ol id="scenes"></ol>
+      <div class="panel-section-hero" style="margin-top:18px;">
+        <span class="hero-icon">🔬</span>
+        <div>
+          <h3>التحليل الاستخباري لتغيرات الأقمار الصناعية (Bi-temporal Analytics)</h3>
+          <p class="meta">حساب مساحات التوسع العمراني (م²)، مؤشر الغطاء النباتي NDVI، الرطوبة NDWI، والتقاطع مع بؤر FIRMS الحرارية.</p>
+        </div>
+      </div>
+      <div class="sat-analytics-box">
+        <div class="compare-years">
+          <label class="field">تاريخ الأساس (Before)
+            <input type="date" id="satDateBefore" value="2025-10-14">
+          </label>
+          <label class="field">تاريخ المقارنة (After)
+            <input type="date" id="satDateAfter" value="2026-10-14">
+          </label>
+        </div>
+        <div class="row-buttons" style="margin-top:8px;">
+          <label class="field" style="flex:1;">المستشعر الفضائي
+            <select id="satSensorSelect" class="select-sm">
+              <option value="sentinel-2" selected>Sentinel-2 MSI (بصري 10 م)</option>
+              <option value="landsat-9">Landsat-9 OLI-2 (بصري 30 م)</option>
+              <option value="sentinel-1">Sentinel-1 C-SAR (رادار 20 م)</option>
+            </select>
+          </label>
+          <button id="runSatelliteAnalysisBtn" class="primary" style="margin-top:16px;">إجراء التحليل الاستخباري 🛰️</button>
+        </div>
+        <div id="satelliteAnalysisOutput" class="sat-analysis-output" hidden></div>
+      </div>
+
+      <p class="meta" style="margin-top:12px;">المعاينات لمشهد كامل (≈110 كم). دقة 10 م لا تكشف الأرصفة أو جودة المباني من الداخل.</p>
+    </section>
+
+    <!-- Pane Compliance: Global Change & Compliance Observer -->
+    <section id="pane-compliance" role="tabpanel" aria-labelledby="tab-compliance" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">📍</span>
+        <div>
+          <h3>مرصد التغيرات والمخالفات العالمية</h3>
+          <p class="meta">رصد التغيرات العمرانية والبيئية وتصنيف الأدلة في 10 مجالات وفق درجات الثقة A-D.</p>
+        </div>
+      </div>
+
+      <div class="compliance-filters">
+        <label class="field">تصنيف التغير
+          <select id="changeCategoryFilter" class="select-sm">
+            <option value="all">كافة التصنيفات (10 مجالات)</option>
+            <option value="building_footprints">تغير حدود المباني</option>
+            <option value="urban_expansion">التوسع العمراني</option>
+            <option value="land_use_shift">تحول استخدام الأراضي</option>
+            <option value="vegetation_loss">انحسار الغطاء النباتي</option>
+            <option value="water_coastline">مجاري السيول والسواحل</option>
+            <option value="earthworks_excavation">أعمال الحفر والتسوية</option>
+            <option value="protected_area_encroachment">مناطق الحماية والمحميات</option>
+            <option value="waste_dumping">مكبات النفايات والتراكمات</option>
+            <option value="infrastructure_roads">تعديلات شبكة الطرق</option>
+            <option value="industrial_construction">الإنشاءات الصناعية</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="changeCardsList" class="compliance-cards-list"></div>
+
+      <div class="badge-rules-card" style="margin-top:14px;">
+        <h4>مستويات الأدلة الأربعة (Evidence Hierarchy)</h4>
+        <ul>
+          <li><strong>المستوى A (تغير بصري):</strong> اختلاف في الصور الفضائية يستوجب المراقبة دون دلالة قطعية.</li>
+          <li><strong>المستوى B (نمط غير معتاد):</strong> نشاط مكاني يخرج عن النمط التاريخي المألوف.</li>
+          <li><strong>المستوى C (تعارض تنظيمي للمراجعة):</strong> تعارض محتمل مع اشتراطات التخطيط أو الارتدادات المعتمدة.</li>
+          <li><strong>المستوى D (مخالفة محققة رسمياً):</strong> حالة مؤكدة ميدانياً من أمانة المنطقة أو الجهة الرسمية المخولة.</li>
+        </ul>
+      </div>
+
+      <div class="warning-callout">
+        <strong>ضوابط العدالة ومسؤولية الرصد:</strong>
+        صور الأقمار لا تثبت وجود رخصة إلكترونية صادرة، ولا تُنشر أي مخالفة نهائية قطعية بدون مطابقة رقم الصك والترخيص في السجل البلدي الرسمي.
+      </div>
+
+      <div class="panel-section-hero" style="margin-top:16px;">
+        <span class="hero-icon">🔍</span>
+        <div>
+          <h3>التشخيص الشامل للمشكلات الحضرية (المجالات الـ 7)</h3>
+          <p class="meta">محرك تشخيص دقيق يغطي الطرق، البيئة، المباني، الخدمات، السلامة، النظافة، والعدالة المكانية.</p>
+        </div>
+      </div>
+      <div class="compliance-filters">
+        <label class="field">تصنيف المجال الحضري
+          <select id="urbanProblemDomainFilter" class="select-sm">
+            <option value="all">كافة المجالات (7 محاور)</option>
+            <option value="roads_mobility">الطرق والتنقل الحضري</option>
+            <option value="environment_pollution">البيئة والتلوث والمناخ</option>
+            <option value="buildings_expansion">المباني والنسيج العمراني</option>
+            <option value="infrastructure_services">البنية التحتية والخدمات</option>
+            <option value="safety_hazards">السلامة والمخاطر الحضرية</option>
+            <option value="cleanliness_realm">النظافة العامة والمشهد الحضري</option>
+            <option value="equity_quality_of_life">العدالة المكانية وجودة المعيشة</option>
+          </select>
+        </label>
+      </div>
+      <div id="urbanProblemsList" class="compliance-cards-list"></div>
+    </section>
+
+    <!-- Pane 3: Badges & MADAR Urban Awards -->
+    <section id="pane-badges" role="tabpanel" aria-labelledby="tab-badges" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">🎖️</span>
+        <div>
+          <h3>منظومة أوسمة وجوائز مدار الحضرية (36 وساماً معتمداً)</h3>
+          <p class="meta">نظام تقييم ثنائي المراحل يمنح أوسمة فاخرة وشهادات مشفرة بـ SHA-256 طبقاً لمعايير ISO 37120 وSDG 11.</p>
+        </div>
+      </div>
+
+      <div class="badge-head">
+        <span id="badgeCount" class="meta" style="font-weight:700; color:var(--accent);"></span>
+      </div>
+
+      <div class="awards-filter-bar">
+        <label class="field">الفئة
+          <select id="awardCategoryFilter" class="select-sm">
+            <option value="all">كافة الفئات السبع</option>
+            <option value="environment_sustainability">البيئة والاستدامة</option>
+            <option value="mobility_fifteen_minute">التنقل ومدينة الـ15 دقيقة</option>
+            <option value="resilience_safety">المرونة والسلامة</option>
+            <option value="planning_built_form">النسيج العمراني والتخطيط</option>
+            <option value="cleanliness_public_realm">النظافة والمشهد الحضري</option>
+            <option value="spatial_equity_wellbeing">العدالة وجودة المعيشة</option>
+            <option value="evolution_open_proof">التطور والبيانات المفتوحة</option>
+          </select>
+        </label>
+        <label class="field">المستوى
+          <select id="awardTierFilter" class="select-sm">
+            <option value="all">كافة المستويات</option>
+            <option value="PLATINUM">بلاتيني فاخر</option>
+            <option value="GOLD">ذهبي</option>
+            <option value="SILVER">فضي</option>
+            <option value="BRONZE">برونزي</option>
+            <option value="RISING">الحي المتطور</option>
+            <option value="DATA_VERIFIED">موثق البيانات</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="madarAwardsList" class="madar-awards-grid"></div>
+
+      <div class="badge-head" style="margin-top:20px;">
+        <h4>أوسمة القرب الجغرافي الأساسية (Overpass Standard)</h4>
+      </div>
+      <div id="badges" class="badges"></div>
+      <div class="badge-rules-card">
+        <h4>معايير الأوسمة والشهادات المعتمدة</h4>
+        <ul>
+          <li><strong>بوابة الأهلية D-024:</strong> تُحجب الأوسمة إذا قل اكتمال البيانات عن الحد الأدنى ولا يُعامل النقص كصفر.</li>
+          <li><strong>الشهادات الرقمية:</strong> كل وسام مستحق تصدر له شهادة رقمية برمز فريد وتوقيع SHA-256 غير قابل للتلاعب.</li>
+          <li><strong>المطابقة المعيارية:</strong> مؤشرات دقيقة مقاسة وفق ISO 37120 / 37122 / 37123 وأهداف التنمية المستدامة للأمم المتحدة SDG 11.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Pane 4: Civic Reports Tracker -->
+    <section id="pane-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+      <div class="reports-header">
+        <div>
+          <h3>مركز البلاغات والملاحظات</h3>
+          <p class="meta">سجل جغرافي للرصد والمتابعة المجتمعية والبلدية.</p>
+        </div>
+        <button id="addReportInPaneBtn" class="primary small-btn">➕ بلاغ جديد</button>
+      </div>
+
+      <!-- Report Stats Counters -->
+      <div class="stats-mini-grid">
+        <div class="stat-mini-card">
+          <span class="stat-num" id="statTotalReports">0</span>
+          <span class="stat-lbl">إجمالي البلاغات</span>
+        </div>
+        <div class="stat-mini-card green">
+          <span class="stat-num" id="statResolvedReports">0</span>
+          <span class="stat-lbl">تمت المعالجة</span>
+        </div>
+        <div class="stat-mini-card orange">
+          <span class="stat-num" id="statActiveReports">0</span>
+          <span class="stat-lbl">قيد المتابعة</span>
+        </div>
+        <div class="stat-mini-card blue">
+          <span class="stat-num" id="statResolutionRate">0%</span>
+          <span class="stat-lbl">نسبة الإغلاق</span>
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="reports-filters">
+        <input type="search" id="reportSearchInput" placeholder="بحث في البلاغات..." class="input-sm">
+        <div class="filter-row">
+          <select id="reportCatFilter" class="select-sm">
+            <option value="all">جميع التصنيفات</option>
+            <option value="roads">طرق وأرصفة</option>
+            <option value="cleanliness">نظافة ونفايات</option>
+            <option value="lighting">إنارة</option>
+            <option value="drainage">تصريف ومياه</option>
+            <option value="facilities">مرافق وحدائق</option>
+            <option value="visual_distortion">تشوه بصري</option>
+          </select>
+          <select id="reportStatusFilter" class="select-sm">
+            <option value="all">جميع الحالات</option>
+            <option value="logged">مرصودة</option>
+            <option value="verifying">قيد التحقق</option>
+            <option value="confirmed">مؤكدة</option>
+            <option value="in_progress">قيد المعالجة</option>
+            <option value="resolved">تمت المعالجة</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Reports List Container -->
+      <div id="reportsList" class="reports-list"></div>
+    </section>
+
+    <!-- Pane 5: AI Civic Assistant -->
+    <section id="pane-agent" role="tabpanel" aria-labelledby="tab-agent" hidden>
+      <div class="agent-hero">
+        <span class="agent-avatar">🤖</span>
+        <div>
+          <h3>المساعد الذكي للأحياء</h3>
+          <p class="meta">يستدل مباشرة من البيانات المكانية والبلاغات ولا يختلق وقائع.</p>
+        </div>
+      </div>
+
+      <!-- Quick Prompt Suggestion Chips -->
+      <div class="prompt-chips">
+        <button class="chip" data-prompt="ما تقييم هذا الحي وما أبرز نقاط القوة؟">💡 تقييم الحي وقوته</button>
+        <button class="chip" data-prompt="ما أضعف خدمة في هذا الحي؟">⚠️ أضعف خدمة</button>
+        <button class="chip" data-prompt="كيف نحسن الحي وما أولويات الصيانة؟">🛠️ أولويات التحسين</button>
+        <button class="chip" data-prompt="لخص سجل البلاغات وأكثر المشكلات تكراراً">📋 ملخص البلاغات</button>
+      </div>
+
+      <form id="ask" autocomplete="off">
+        <label class="sr" for="question">سؤالك للمساعد الذكي</label>
+        <textarea id="question" rows="3" maxlength="500" placeholder="اسأل عن تقييم الحي، أسباب القصور، البلاغات، أو خطة التحسين..." required></textarea>
+        <button type="submit" class="primary">اسأل المساعد</button>
+      </form>
+
+      <div id="answer" hidden>
+        <div class="answer-card">
+          <p id="answerText"></p>
+          <p id="answerMeta" class="meta"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pane 6: Analytics & Comparison -->
+    <section id="pane-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden>
+      <h3>المقارنة والتحليلات الحضرية</h3>
+      <p class="meta">قارن بين أي حيين حول العالم عبر المؤشرات الستة.</p>
+
+      <div class="compare-selectors">
+        <label class="field">الحي الأول
+          <select id="compareDistrictA"></select>
+        </label>
+        <label class="field">الحي الثاني
+          <select id="compareDistrictB"></select>
+        </label>
+      </div>
+
+      <div id="comparisonView" class="comparison-view">
+        <div class="compare-cards-row">
+          <div id="compCardA" class="comp-card"></div>
+          <div id="compCardB" class="comp-card"></div>
+        </div>
+        <div id="compBars" class="comp-bars"></div>
+      </div>
+    </section>
+
+    <!-- Pane Timeline: Spatiotemporal 4D Memory & Confidence Radar -->
+    <section id="pane-timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">🕰️</span>
+        <div>
+          <h3>الذاكرة المكانية الزمنية ورادار الثقة</h3>
+          <p class="meta">تتبع تطور الكائنات الحضرية عبر الزمن، وفرز الحالات الحية والتاريخية، ورادار تطابق المجسات وفق D-024.</p>
+        </div>
+      </div>
+
+      <!-- Timeline Controller -->
+      <div class="timeline-box">
+        <div class="timeline-header">
+          <h4>التحكم الزمني (Temporal Slider)</h4>
+          <span id="timelineActiveBadge" class="status-pill status-live">2026 — مباشر حي [LIVE]</span>
+        </div>
+        <div class="timeline-slider-row">
+          <input id="timelineYearSlider" type="range" min="2024" max="2026" step="1" value="2026" aria-label="اختيار السنة">
+          <div class="timeline-ticks">
+            <span>2024 (تاريخي)</span>
+            <span>2025 (مرحلي)</span>
+            <span>2026 (مباشر)</span>
+          </div>
+        </div>
+        <p class="meta" id="timelineStateNote">يتم استرجاع حالة العالم دون تسريب مستقبلي أو عرض السجلات القديمة كبيانات حية.</p>
+      </div>
+
+      <!-- Entity History Snapshot List -->
+      <div class="timeline-entities-wrap">
+        <h4>الكائنات المسترجعة في هذا التاريخ</h4>
+        <div id="timelineEntitiesList" class="timeline-cards-list"></div>
+      </div>
+
+      <!-- Cross-Sensor Confidence Radar -->
+      <div class="radar-box">
+        <div class="radar-header">
+          <span class="hero-icon" style="font-size:1.3rem;">📡</span>
+          <div>
+            <h4>رادار الثقة والأدلة المتقاطعة (Cross-Sensor Radar)</h4>
+            <p class="meta">دمج ومقارنة قراءات الأقمار البصرية، الرادار SAR، أجهزة التتبع، والمخططات الحضرية.</p>
+          </div>
+        </div>
+
+        <div id="radarTargetCard" class="radar-target-card">
+          <div class="radar-target-title">
+            <strong id="radarTargetName">برج العليا الذكي — فحص التوسعة</strong>
+            <span id="radarVerdictPill" class="score-pill">مؤكد بالأدلة</span>
+          </div>
+          <div class="radar-metrics-grid">
+            <div class="metric-chip">
+              <span class="metric-chip-label">درجة الثقة المركبة C</span>
+              <strong id="radarCompositeScore" class="metric-chip-val">0.93</strong>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-chip-label">معامل التعارض Γ</span>
+              <strong id="radarConflictScore" class="metric-chip-val">0.04</strong>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-chip-label">فحص بشري مطلوب</span>
+              <strong id="radarHumanReview" class="metric-chip-val">لا</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sensor Modality Bars -->
+        <div id="radarSensorBars" class="radar-bars-wrap"></div>
+
+        <div class="radar-sim-controls">
+          <span class="sim-label">محاكاة سيناريوهات الرصد الميداني:</span>
+          <div class="sim-btn-row">
+            <button id="simRadarConcordantBtn" class="small-btn primary">تطابق وثيق (Concordant)</button>
+            <button id="simRadarDiscordantBtn" class="small-btn warning">تعارض مجسات (SAR vs Optical)</button>
+            <button id="simRadarWithheldBtn" class="small-btn">غياب بيانات (D-024 Withheld)</button>
+          </div>
+        </div>
+
+        <div id="radarExplanationBox" class="radar-explanation-box"></div>
+      </div>
+    </section>
+
+    <!-- Pane R&D: Autonomous R&D Laboratory -->
+    <section id="pane-rd" role="tabpanel" aria-labelledby="tab-rd" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">🧪</span>
+        <div>
+          <h3>مختبر البحث والتطوير والتحسين المستمر (Autonomous R&D Lab)</h3>
+          <p class="meta">اختبار الفرضيات الخوارزمية، دراسات الاستئصال (Ablation)، وترقية النماذج المشروطة مع استرجاع آمن.</p>
+        </div>
+      </div>
+
+      <!-- Active Production Model Card -->
+      <div class="rd-prod-card">
+        <div class="rd-prod-header">
+          <div>
+            <span class="sub-label">النموذج الإنتاجي النشط حالياً</span>
+            <h4 id="rdActiveModelTitle">MADAR-EGIE-PROD-v1.4</h4>
+          </div>
+          <span id="rdActiveStatusBadge" class="status-pill status-live">ACTIVE_PRODUCTION</span>
+        </div>
+        <div class="rd-metrics-grid">
+          <div class="rd-metric-item">
+            <span class="lbl">مؤشر F1</span>
+            <strong id="rdProdF1" class="val">0.884</strong>
+          </div>
+          <div class="rd-metric-item">
+            <span class="lbl">الدقة Precision</span>
+            <strong id="rdProdPrec" class="val">0.892</strong>
+          </div>
+          <div class="rd-metric-item">
+            <span class="lbl">الاستدعاء Recall</span>
+            <strong id="rdProdRec" class="val">0.876</strong>
+          </div>
+          <div class="rd-metric-item">
+            <span class="lbl">الزمن (Latency)</span>
+            <strong id="rdProdLat" class="val">32.5 ms</strong>
+          </div>
+          <div class="rd-metric-item">
+            <span class="lbl">الموارد (Cost)</span>
+            <strong id="rdProdCost" class="val">0.28</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Experimentation Sandbox -->
+      <div class="rd-sandbox-box">
+        <h4>منصة التجارب المعزولة (Experiment Sandbox)</h4>
+        <p class="meta">اختبر نموذجاً مرشحاً مقابل خط الأساس الإنتاجي على حزمة بيانات معيارية موثقة.</p>
+        <div class="form-row">
+          <label class="field">النموذج المرشح
+            <select id="rdCandidateSelect">
+              <option value="MADAR-EGIE-PROD-v1.5-distilled">MADAR-EGIE-PROD-v1.5-distilled (مويجات حركية + LightGBM سريع)</option>
+              <option value="CANDIDATE-ViSAR-Large">CANDIDATE-ViSAR-Large (Vision-SAR Transformer ثقيل - بطيء)</option>
+              <option value="CANDIDATE-Ablated-NoSAR">CANDIDATE-Ablated-NoSAR (استئصال الرادار SAR - دراسة الأثر)</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">حزمة البيانات المعيارية (Ground Truth Benchmark)
+            <select id="rdBenchmarkSelect">
+              <option value="benchmark_kinematics_v1">معيار الشذوذ الحركي (120 مساراً مدققاً - طيران وبحرية)</option>
+              <option value="benchmark_change_detection_v1">معيار كشف التغيرات الفضائية (80 زوجاً Sentinel/Planet)</option>
+              <option value="benchmark_urban_problems_v1">معيار تشخيص المشكلات الحضرية (150 حالة بلدية)</option>
+            </select>
+          </label>
+        </div>
+        <button id="runExperimentBtn" class="primary" style="width:100%;margin-top:6px;">🚀 تشغيل التجربة والتقييم المخبري</button>
+      </div>
+
+      <!-- Experiment Real-time Output -->
+      <div id="experimentOutputCard" class="experiment-output-card" hidden></div>
+
+      <!-- Rollback Section -->
+      <div class="rd-rollback-box">
+        <div class="rollback-header">
+          <h4>الاستعادة الآمنة لنسخة الإنتاج (Atomic Rollback)</h4>
+          <p class="meta">في حال تسجيل أي تراجع في العمليات الحية، يمكن العودة الفورية لخط الأساس الموثق.</p>
+        </div>
+        <div class="form-row" style="align-items:flex-end;">
+          <label class="field" style="flex:1;">النسخة المستقرة المستهدفة
+            <select id="rollbackTargetSelect">
+              <option value="MADAR-EGIE-PROD-v1.4">MADAR-EGIE-PROD-v1.4 (F1: 0.884 - 32.5ms)</option>
+              <option value="MADAR-EGIE-PROD-v1.3">MADAR-EGIE-PROD-v1.3 (F1: 0.852 - 38.0ms)</option>
+            </select>
+          </label>
+          <button id="rollbackModelBtn" class="warning-btn">↩️ استعادة النسخة فوراً</button>
+        </div>
+      </div>
+
+      <!-- Continuous Ledger of Experiments -->
+      <div class="rd-ledger-wrap">
+        <h4>سجل التجارب والدراسات الاستئصالية (Experiment Ledger)</h4>
+        <div id="experimentsLedgerList" class="ledger-cards-list"></div>
+      </div>
+
+      <!-- Active Hypotheses Discovery Queue -->
+      <div class="rd-hypotheses-wrap">
+        <h4>بنك الفرضيات الاستكشافية للأنماط المكتشفة</h4>
+        <p class="meta">تجمعات إحصائية لأنماط مكانية وزمنية غير معتادة مقترحة للتصنيف بعد التحقق.</p>
+        <div id="hypothesesQueueList" class="hypotheses-list"></div>
+      </div>
+    </section>
+
+    <!-- Pane 7: Infrastructure Scan -->
+    <section id="pane-infra" role="tabpanel" aria-labelledby="tab-infra" hidden>
+      <p class="meta">يفحص الشوارع والأرصفة ومعابر المدارس والإضاءة والتعبيد والمباني المهجورة ومواقع الإنشاء من OpenStreetMap. النتائج إشارات تحتاج تحققاً ميدانياً، وليست مخالفات قانونية.</p>
+      <button id="infraBtn" class="primary">افحص البنية العامة</button>
+      <p id="infraSummary" class="meta"></p>
+      <ul id="issues" class="issues"></ul>
+      <h3 id="gapsTitle" hidden>فجوات في البيانات</h3>
+      <ul id="gaps" class="gaps"></ul>
+      <details>
+        <summary>لماذا لا نرصد مخالفات البناء الخاصة والسيارات؟</summary>
+        <p>الحكم بأن بيتاً أو محلاً مخالف يحتاج نظام البناء المحلي وسجل التصاريح الرسمي وصوراً بدقة أقل من متر، وقراره للجهة المختصة بعد مراجعة بشرية. صور Sentinel-2 بدقة 10 م لا ترى سيارة أو واجهة. هذا مخطط له كمرحلة شراكة مع الجهات الحكومية، ولن تُنشر أي إشارة مرتبطة بعنوان خاص.</p>
+      </details>
+    </section>
+
+    <!-- Pane 8: Satellite Change -->
+    <section id="pane-change" role="tabpanel" aria-labelledby="tab-change" hidden>
+      <h3>مقارنة سنوية للحي</h3>
+      <p class="meta">فسيفساء سنوية خالية من السحب. حرّك المؤشر للانتقال بين السنتين ومشاهدة البناء الجديد والطرق والتغير الأخضر.</p>
+      <div class="compare-years">
+        <label class="field">من <select id="yearA"></select></label>
+        <label class="field">إلى <select id="yearB"></select></label>
+      </div>
+      <input id="blend" type="range" min="0" max="100" value="0" aria-label="المزج بين السنتين">
+      <div class="blend-labels"><span id="blendA"></span><span id="blendB"></span></div>
+      <h3>أحدث مرور للقمر الصناعي</h3>
+      <div class="row-buttons">
+        <label class="field">آخر <select id="days"><option value="30">30 يوماً</option><option value="90" selected>90 يوماً</option><option value="365">سنة</option></select></label>
+        <label class="field">غيوم ≤ <select id="cloud"><option>10</option><option selected>20</option><option>50</option></select>%</label>
+        <button id="scenesBtn">ابحث عن المشاهد</button>
+      </div>
+      <ol id="scenes"></ol>
+      <p class="meta">المعاينات صغيرة لمشهد كامل (≈110 كم)، تؤكد التاريخ والغيوم فقط. دقة 10 م لا تكشف الأرصفة أو الجريمة أو جودة الخدمات.</p>
+    </section>
+
+    <!-- Pane Download: Offline City Downloader & Local Vault -->
+    <section id="pane-download" role="tabpanel" aria-labelledby="tab-download" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">💾</span>
+        <div>
+          <h3>تحميل المدينة وحفظها دون اتصال (Offline City Downloader)</h3>
+          <p class="meta">تحميل نطاق الحي ونمذجة المدينة ثلاثية الأبعاد والمؤشرات وتخزينها في المتصفح للاستعراض دون إنترنت.</p>
+        </div>
+      </div>
+
+      <!-- District Selector for Download -->
+      <label class="field">اختر الحي لتحميل الحزمة
+        <select id="downloadDistrictSelect" class="select-sm">
+          <option value="201" selected>حي العليا — الرياض (Al-Olaya, Riyadh) [المنطقة النموذجية]</option>
+          <option value="202">حي النرجس — الرياض (Al-Narjis, Riyadh)</option>
+          <option value="203">وسط دبي — الإمارات (Downtown Dubai)</option>
+        </select>
+      </label>
+
+      <!-- Tier Selection Cards -->
+      <div class="tier-selection-title">اختر مستوى التفاصيل (Package Tier):</div>
+      <div class="tier-cards-grid">
+        <div class="tier-card" data-tier="LITE" id="tierCardLite">
+          <div class="tier-card-header">
+            <strong>الحزمة الخفيفة (LITE)</strong>
+            <span class="tier-badge">~160 KB</span>
+          </div>
+          <p class="meta">حدود الحي الجغرافية + شبكة الطرق والشوارع الرئيسية + ملخص المؤشرات الحضرية الأساسية.</p>
+          <ul class="tier-features-list">
+            <li>✓ حدود الحي الرسمية</li>
+            <li>✓ شبكة الشوارع</li>
+            <li>✓ درجة جودة الحياة</li>
+          </ul>
+        </div>
+
+        <div class="tier-card active" data-tier="STANDARD" id="tierCardStandard">
+          <div class="tier-card-header">
+            <strong>الحزمة القياسية (STANDARD)</strong>
+            <span class="tier-badge">~880 KB</span>
+          </div>
+          <p class="meta">كافة عناصر LITE + مجسمات المباني ثلاثية الأبعاد بارتفاعاتها + المعالم والخدمات + بطاقة التقييم الشاملة.</p>
+          <ul class="tier-features-list">
+            <li>✓ مباني 3D مع الارتفاعات الحقيقية</li>
+            <li>✓ المدارس والعيادات والحدائق</li>
+            <li>✓ محاور التقييم الستة الكاملة</li>
+          </ul>
+        </div>
+
+        <div class="tier-card" data-tier="DETAILED" id="tierCardDetailed">
+          <div class="tier-card-header">
+            <strong>الحزمة الشاملة (DETAILED)</strong>
+            <span class="tier-badge">~2.4 MB</span>
+          </div>
+          <p class="meta">كافة عناصر STANDARD + معاينات الأقمار الصناعية + سجل البلاغات الميدانية + شهادات أوسمة مدار الرقمية SHA-256.</p>
+          <ul class="tier-features-list">
+            <li>✓ نمذجة معمارية وبلاطات فضائية</li>
+            <li>✓ سجل البلاغات والمخالفات</li>
+            <li>✓ أوسمة وشهادات رقمية D-024</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Action & Progress -->
+      <div class="download-action-box">
+        <div class="download-size-indicator">
+          <span>الحجم التقديري للتنزيل:</span>
+          <strong id="downloadEstimatedSize">880 كيلوبايت</strong>
+        </div>
+        <div id="downloadProgressBarWrap" class="progress-bar-wrap" hidden>
+          <div class="progress-bar"><div id="downloadProgressBar" class="progress-fill" style="width:0%"></div></div>
+          <span id="downloadProgressLabel" class="meta">جاري تجميع وحفظ البيانات...</span>
+        </div>
+        <div class="row-buttons" style="margin-top:10px;">
+          <button id="downloadCityPackageBtn" class="primary">تنزيل وحفظ في المتصفح 📥</button>
+          <button id="exportCityPackageBtn">تصدير ملف JSON 💾</button>
+        </div>
+      </div>
+
+      <!-- Saved Packages Vault -->
+      <div class="vault-section-title">
+        <h4>الحزم المحفوظة محلياً في المتصفح (IndexedDB Vault)</h4>
+      </div>
+      <div id="savedPackagesList" class="saved-packages-list"></div>
+
+      <div class="offline-mode-callout">
+        <div class="offline-toggle-row">
+          <div>
+            <strong>وضع الاستخدام دون اتصال (Offline Simulation):</strong>
+            <p class="meta">تفعيل التصفح المعزول لاختبار تصفح الحي والمشي ثلاثي الأبعاد وتقييم الأوسمة دون اتصال بالإنترنت.</p>
+          </div>
+          <button id="toggleOfflineModeBtn" class="small-btn">تبديل وضع عدم الاتصال</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pane District Sync: Hierarchy Registry & Resumable Extraction -->
+    <section id="pane-districtsync" role="tabpanel" aria-labelledby="tab-districtsync" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">🏙️</span>
+        <div>
+          <h3>منظومة استخراج وتغطية الأحياء والمزامنة القابلة للاستئناف</h3>
+          <p class="meta">فهرس إداري موحد (دولة ← منطقة ← مدينة ← حي) مع تصنيف نوع وموثوقية الحدود طبقاً لـ D-024.</p>
+        </div>
+      </div>
+
+      <!-- Real-time Coverage KPI Summary -->
+      <div class="sync-kpi-grid">
+        <div class="sync-kpi-card">
+          <span class="kpi-label">إجمالي المكتشف</span>
+          <span id="syncTotalDiscovered" class="kpi-num" style="color: #60a5fa;">0</span>
+        </div>
+        <div class="sync-kpi-card">
+          <span class="kpi-label">مكتمل ومُقيّم</span>
+          <span id="syncTotalCompleted" class="kpi-num" style="color: #34d399;">0</span>
+        </div>
+        <div class="sync-kpi-card">
+          <span class="kpi-label">حدود مفقودة (نقطة)</span>
+          <span id="syncTotalMissingBounds" class="kpi-num" style="color: #f87171;">0</span>
+        </div>
+        <div class="sync-kpi-card">
+          <span class="kpi-label">محجوب (Rule D-024)</span>
+          <span id="syncTotalWithheld" class="kpi-num" style="color: #fbbf24;">0</span>
+        </div>
+        <div class="sync-kpi-card">
+          <span class="kpi-label">نسبة التغطية الكلية</span>
+          <span id="syncOverallCoverage" class="kpi-num" style="color: #a78bfa;">0%</span>
+        </div>
+      </div>
+
+      <!-- City Sync Control Box -->
+      <div class="sync-controls-box">
+        <label class="field" style="margin-bottom: 8px;">اختر المدينة المستهدفة للاستخراج:
+          <select id="syncTargetCitySelect">
+            <option value="riyadh">الرياض (المملكة العربية السعودية)</option>
+            <option value="jeddah">جدة (المملكة العربية السعودية)</option>
+            <option value="dammam">الدمام (المملكة العربية السعودية)</option>
+            <option value="dubai">دبي (الإمارات العربية المتحدة)</option>
+            <option value="cairo">القاهرة (جمهورية مصر العربية)</option>
+            <option value="casablanca">الدار البيضاء (المملكة المغربية)</option>
+            <option value="london">لندن (المملكة المتحدة)</option>
+            <option value="paris">باريس (فرنسا)</option>
+          </select>
+        </label>
+
+        <div id="syncProgressWrap" class="progress-bar-wrap" hidden style="margin: 8px 0;">
+          <div class="progress-bar"><div id="syncProgressBar" class="progress-fill" style="width:0%"></div></div>
+          <span id="syncProgressLabel" class="meta">جاري تقسيم الاستعلام مكانياً ومعالجة الشرائح...</span>
+        </div>
+
+        <div class="row-buttons" style="margin-top: 8px;">
+          <button id="startCitySyncBtn" class="primary">بدء استخراج الأحياء والمزامنة ▶️</button>
+          <button id="resumeCitySyncBtn" class="small-btn">استئناف المهمة ⏯️</button>
+          <button id="pauseCitySyncBtn" class="small-btn">إيقاف مؤقت ⏸️</button>
+        </div>
+      </div>
+
+      <!-- Coverage Breakdown Table by Scope -->
+      <div class="vault-section-title">
+        <h4>مقارنة التغطية المكانية حسب النطاق الجغرافي (Discovered vs Completed)</h4>
+      </div>
+      <div class="coverage-table-wrap">
+        <table class="coverage-table">
+          <thead>
+            <tr>
+              <th>الدولة / المدينة</th>
+              <th>المكتشف</th>
+              <th>المكتمل</th>
+              <th>نقص الحدود</th>
+              <th>المحجوب (D-024)</th>
+              <th>نسبة التغطية</th>
+            </tr>
+          </thead>
+          <tbody id="syncCoverageTableBody">
+            <tr><td colspan="6" style="text-align:center; color:#94a3b8;">جاري تحميل سجلات التغطية...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- District Catalog Table -->
+      <div class="vault-section-title" style="margin-top: 14px;">
+        <div class="row-between">
+          <h4>سجل الأحياء المستخرجة وحالة التحقق</h4>
+          <div style="display:flex; gap:6px;">
+            <select id="districtFilterStatus" class="select-sm">
+              <option value="all">كل الحالات</option>
+              <option value="evaluation_ready">جاهز للتقييم ✅</option>
+              <option value="insufficient_geometry">نقص الحدود (نقطة) 🚫</option>
+              <option value="insufficient_evidence">نقص المعالم ⚠️</option>
+              <option value="withheld_d024">محجوب D-024 🔒</option>
+            </select>
+            <select id="districtFilterType" class="select-sm">
+              <option value="all">كل أنواع الحدود</option>
+              <option value="official_admin_boundary">حد رسمي معتمد</option>
+              <option value="curated_polygon">مضلع حضري موثق</option>
+              <option value="inferred_synthetic">حد مستنتج تقديري</option>
+              <option value="point_centroid_only">نقطة مركز فقط</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="syncDistrictsList" class="sync-districts-container">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Pane 9: Weights Settings -->
+    <section id="pane-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <h3>تخصيص أوزان التقييم</h3>
+      <p class="meta">عدّل أوزان المحاور الستة وفق أولويات مدينتك أو سياق دراستك. يُعاد حساب النتيجة الإجمالية تلقائياً وبشكل فوري.</p>
+      <div id="weightsSliders" class="weights-sliders"></div>
+      <div class="row-buttons">
+        <button id="resetWeightsBtn" class="small-btn">استعادة الأوزان الافتراضية</button>
+      </div>
+    </section>
+
+    <!-- Pane Audit: Audit Trail & Open Proof -->
+    <section id="pane-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">📊</span>
+        <div>
+          <h3>سجل التدقيق وشفافية المصادر (Audit Trail & Open Proof)</h3>
+          <p class="meta">التوثيق الكامل لكل مصدر، ترخيص، تاريخ رصد، ومعيار محاسبي وفق ISO وموئل الأمم المتحدة.</p>
+        </div>
+      </div>
+
+      <!-- Real-time Data Sources Health Dashboard -->
+      <div class="audit-block">
+        <div class="row-between">
+          <h4>لوحة تشخيص وحالة مصادر البيانات الحية (Data Sources Health)</h4>
+          <button id="refreshSourcesHealthBtn" class="small-btn primary">فحص الاتصال 🔄</button>
+        </div>
+        <p class="meta">مراقبة زمن الاستجابة (Latency)، الحصص المتبقية (Quotas)، وسجلات الرصد عبر المصادر الخمسة:</p>
+        <div id="sourcesHealthList" class="sources-health-grid"></div>
+      </div>
+
+      <div class="audit-block">
+        <h4>المعايير الدولية المتوافقة</h4>
+        <div class="iso-tags-grid">
+          <span class="iso-tag"><strong>ISO 37120:</strong> مؤشرات استدامة المدن وجودة الخدمات</span>
+          <span class="iso-tag"><strong>ISO 37122:</strong> مؤشرات المدن الذكية والاتصال الرقمي</span>
+          <span class="iso-tag"><strong>ISO 37123:</strong> مؤشرات المرونة الحضرية واستيعاب المخاطر</span>
+          <span class="iso-tag"><strong>ISO 37124:</strong> التوجيهات المفتوحة للمدن الذكية</span>
+          <span class="iso-tag"><strong>UN-Habitat:</strong> الخطة الحضرية الجديدة ومؤشرات SDG 11</span>
+        </div>
+      </div>
+
+      <div class="audit-block">
+        <h4>قاعدة D-024 لحفظ العدالة (Missing is Unavailable, Never Zero)</h4>
+        <p class="meta">يلتزم المحرك بالحفاظ على نزاهة التقييم: غياب المعلم في قاعدة البيانات يُصنف كـ «غير متاح» ولا يُحوّل إلى صفر بالمئة، لمنع معاقبة الأحياء بسبب نقص التغطية الرقمية التطوعية.</p>
+      </div>
+
+      <div class="audit-block">
+        <h4>درجات الثقة بالأدلة (Confidence Grading)</h4>
+        <ul>
+          <li><strong>ثقة مرتفعة (High):</strong> اكتمال بيانات ≥ 85% وتعدد المصادر المتقاطعة.</li>
+          <li><strong>ثقة متوسطة (Medium):</strong> اكتمال بيانات ≥ 50% مع توثيق الفجوات غير الجوهرية.</li>
+          <li><strong>ثقة منخفضة (Low):</strong> بيانات غير كافية؛ تُحجب الأوسمة وتُعرض الفجوات بشفافية.</li>
+        </ul>
+      </div>
+
+      <div class="audit-block">
+        <h4>سجل الجلسة والتحقق البرمجي</h4>
+        <p id="auditSessionDetails" class="meta">إصدار المحرك: madar-urban-v2.0 · سياسة الأمان: request-policy-v2 · بيئة العمل: حتمية ومقيدة بالأدلة</p>
+      </div>
+    </section>
+
+    <!-- Pane Legal: License & Ethics Center -->
+    <section id="pane-legal" role="tabpanel" aria-labelledby="tab-legal" hidden>
+      <div class="panel-section-hero">
+        <span class="hero-icon">⚖️</span>
+        <div>
+          <h3>مركز التراخيص والضوابط القانونية والأخلاقية</h3>
+          <p class="meta">تراخيص البيانات المفتوحة وحدود المسؤولية وحماية الخصوصية.</p>
+        </div>
+      </div>
+
+      <div class="license-card">
+        <h4>تراخيص البيانات المستخدمة</h4>
+        <ul>
+          <li><strong>OpenStreetMap:</strong> مرخص بموجب ترخيص قواعد البيانات المفتوحة (ODbL 1.0).</li>
+          <li><strong>Copernicus Sentinel-2 & Sentinel-1:</strong> سياسة البيانات المجانية والمفتوحة للاتحاد الأوروبي ووكالة الفضاء الأوروبية (ESA).</li>
+          <li><strong>Overture Maps:</strong> ترخيص CDLA-Permissive v2.0 للمباني وشبكة الطرق.</li>
+          <li><strong>NASA FIRMS:</strong> سياسة بيانات الرصد الحراري المفتوحة للبحوث والتطبيقات المدنية.</li>
+          <li><strong>OpenSky Network:</strong> اتفاقية الوصول الأكاديمي والمدني لبيانات تتبع الطيران.</li>
+        </ul>
+      </div>
+
+      <div class="license-card">
+        <h4>حدود المسؤولية القانونية (Legal Disclaimers)</h4>
+        <p class="meta">هذه المنصة أداة بحث واستكشاف جغرافي مبنية على مصادر معلنة. المؤشرات والخرائط لا تمثل شهادات اعتماد رسمية صادرة عن منظمة ISO أو الأمم المتحدة، ولا تعتبر الإشارات المرصودة إدانة قانونية لأي عقار أو جهة دون صدور محضر ضبط ميداني معتمد من أمانة المنطقة أو البلدية المختصة.</p>
+      </div>
+
+      <div class="license-card">
+        <h4>حماية الخصوصية ومكافحة التمييز</h4>
+        <p class="meta">لا تُستخدم المنصة لاستنتاج معدلات الأمان أو الجريمة أو التمييز ضد فئات أو أحياء معينة، وتلتزم بحظر معالجة البيانات الشخصية أو نشر عناوين خاصة دون ترخيص تنظيمي.</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Modal: New Civic Report -->
+  <dialog id="reportModal" class="app-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>تسجيل بلاغ جغرافي جديد</h3>
+        <button id="closeReportModalBtn" class="icon-btn">✕</button>
+      </div>
+      <form id="newReportForm" class="modal-form">
+        <label class="field">عنوان البلاغ
+          <input type="text" id="reportTitle" required minlength="4" maxlength="120" placeholder="مثال: هبوط في طبقة الإسفلت بالمسار الأيمن">
+        </label>
+        <div class="form-row">
+          <label class="field">التصنيف
+            <select id="reportCategory" required>
+              <option value="roads">طرق وأرصفة</option>
+              <option value="cleanliness">نظافة ونفايات</option>
+              <option value="lighting">إنارة وأعمدة</option>
+              <option value="drainage">تصريف ومياه</option>
+              <option value="facilities">مرافق وحدائق</option>
+              <option value="visual_distortion">تشوه بصري</option>
+              <option value="other">أخرى</option>
+            </select>
+          </label>
+          <label class="field">الأولوية
+            <select id="reportPriority">
+              <option value="low">منخفضة</option>
+              <option value="medium" selected>متوسطة</option>
+              <option value="high">عالية</option>
+              <option value="critical">حرجة</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">نوع الجهة
+            <select id="reportType">
+              <option value="user_report" selected>بلاغ مجتمعي (مواطن)</option>
+              <option value="system_detected">رصد آلي للنظام</option>
+              <option value="verified_issue">مشكلة محققة</option>
+              <option value="official_violation">مخالفة معتمدة</option>
+            </select>
+          </label>
+          <label class="field">الحي
+            <input type="text" id="reportDistrictName" placeholder="الحي المختار حالياً" readonly>
+          </label>
+        </div>
+        <label class="field">تفاصيل ووصف المشكلة
+          <textarea id="reportDesc" rows="3" maxlength="500" placeholder="اشرح المشكلة والأثر الناتج عنها..."></textarea>
+        </label>
+        <!-- CivicLens Duplicate Warning Box -->
+        <div id="duplicateAlert" class="alert-box" hidden></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelReportBtn" class="cancel-btn">إلغاء</button>
+          <button type="submit" class="primary">قيد البلاغ وتثبيته على الخريطة</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Drawer: Report Details & Timeline -->
+  <dialog id="reportDetailModal" class="app-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="repDetailTitle">تفاصيل البلاغ</h3>
+        <button id="closeRepDetailBtn" class="icon-btn">✕</button>
+      </div>
+      <div id="repDetailBody" class="rep-detail-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Digital Certificate Verifiable Modal -->
+  <div id="certificateModal" class="cert-modal-backdrop" hidden>
+    <div class="cert-modal-container">
+      <button id="closeCertModalBtn" class="cert-close-btn" aria-label="إغلاق">✕</button>
+      <div id="certModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Mobility Telemetry 3D Inspection Modal -->
+  <dialog id="telemetryModal" class="app-modal">
+    <div class="modal-content telemetry-modal-content">
+      <div class="modal-header">
+        <div class="telemetry-header-title">
+          <span id="telemetryIcon" class="hero-icon" style="font-size:1.4rem;">✈️</span>
+          <div>
+            <h3 id="telemetryTargetTitle">نداء الهدف (Callsign / MMSI)</h3>
+            <span id="telemetryStatusPill" class="card-pill green">LIVE مباشر</span>
+          </div>
+        </div>
+        <button id="closeTelemetryBtn" class="icon-btn">✕</button>
+      </div>
+      <div id="telemetryBody" class="telemetry-body"></div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button id="telemetryTrackTrailBtn" class="primary">رسم مسار التتبع على الخريطة 📍</button>
+        <button id="telemetryFlyTargetBtn">التركيز ثلاثي الأبعاد 🎯</button>
+        <button id="closeTelemetryActionBtn" class="cancel-btn">إغلاق</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- District Imagery Lightbox & STAC Metadata Modal -->
+  <dialog id="photoLightboxModal" class="app-modal photo-lightbox-dialog">
+    <div class="modal-content photo-lightbox-content">
+      <div class="modal-header">
+        <div class="lightbox-header-title">
+          <span id="lightboxIcon" class="hero-icon" style="font-size:1.4rem;">🛰️</span>
+          <div>
+            <h3 id="lightboxDistrictTitle">المشهد البصري للحي</h3>
+            <span id="lightboxAssetBadge" class="card-pill green">قمر صناعي بدقة 10 م</span>
+          </div>
+        </div>
+        <button id="closePhotoLightboxBtn" class="icon-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="lightbox-body">
+        <div class="lightbox-image-wrap">
+          <img id="lightboxMainImg" src="" alt="المشهد الجغرافي" class="lightbox-zoom-img" />
+          <p id="lightboxCaption" class="lightbox-caption"></p>
+        </div>
+        <div class="lightbox-metadata-panel">
+          <h4>بيانات التوثيق الجغرافي (STAC / Geospatial Provenance)</h4>
+          <div id="lightboxMetadataGrid" class="lightbox-metadata-grid"></div>
+          <div class="lightbox-terms-link" id="lightboxTermsWrap"></div>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <a id="lightboxFullViewBtn" href="#" target="_blank" rel="noopener noreferrer" class="button primary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">فتح الصورة الأصلية كاملة ↗</a>
+        <button type="button" id="closePhotoLightboxActionBtn" class="cancel-btn">إغلاق</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Unassessed Districts Report (تقرير بالأحياء غير المقيمة وأسباب ذلك) -->
+  <dialog id="unassessedReportModal" class="app-modal unassessed-modal">
+    <div class="modal-content unassessed-modal-content" style="max-width: 960px; width: 95vw;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="hero-icon" style="font-size:1.5rem;">📋</span>
+          <div>
+            <h3 style="margin:0;">تقرير الأحياء غير المقيمة وأسباب الحجب (D-024 Audit Report)</h3>
+            <p class="meta" style="margin:2px 0 0 0;">تدقيق منهجي شامل لجميع أحياء السجل وتحديد أسباب الحجب والإجراءات التصحيحية</p>
+          </div>
+        </div>
+        <button id="closeUnassessedReportBtn" class="icon-btn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <!-- Report KPI Summary Cards -->
+      <div class="unassessed-kpi-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin:14px 0;">
+        <div class="kpi-card" style="background:rgba(255,255,255,0.04); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); text-align:center;">
+          <span style="font-size:11px; color:#94a3b8; display:block;">إجمالي أحياء السجل</span>
+          <strong id="repKpiTotal" style="font-size:1.4rem; color:#f8fafc;">0</strong>
+        </div>
+        <div class="kpi-card" style="background:rgba(16,185,129,0.1); padding:10px; border-radius:8px; border:1px solid rgba(16,185,129,0.3); text-align:center;">
+          <span style="font-size:11px; color:#6ee7b7; display:block;">أحياء مقيمة بنجاح</span>
+          <strong id="repKpiEval" style="font-size:1.4rem; color:#34d399;">0</strong>
+        </div>
+        <div class="kpi-card" style="background:rgba(239,68,68,0.1); padding:10px; border-radius:8px; border:1px solid rgba(239,68,68,0.3); text-align:center;">
+          <span style="font-size:11px; color:#fca5a5; display:block;">أحياء غير مقيمة / محجوبة</span>
+          <strong id="repKpiUnass" style="font-size:1.4rem; color:#f87171;">0</strong>
+        </div>
+        <div class="kpi-card" style="background:rgba(59,130,246,0.1); padding:10px; border-radius:8px; border:1px solid rgba(59,130,246,0.3); text-align:center;">
+          <span style="font-size:11px; color:#93c5fd; display:block;">نسبة التغطية التقييمية</span>
+          <strong id="repKpiRate" style="font-size:1.4rem; color:#60a5fa;">0%</strong>
+        </div>
+      </div>
+
+      <!-- Filters & Search Toolbar -->
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="unassessedFilterGroup">
+          <button type="button" class="btn-filter-unass active" data-filter="all">الكل</button>
+          <button type="button" class="btn-filter-unass" data-filter="insufficient_geometry">غياب حدود المضلع 🚫</button>
+          <button type="button" class="btn-filter-unass" data-filter="out_of_bounds_area">نطاق واسع (&gt;150 كم²) ⚠️</button>
+          <button type="button" class="btn-filter-unass" data-filter="zero_mapped_evidence">نقص البيانات (&lt;50%) 🔒</button>
+        </div>
+        <input type="search" id="unassessedSearchInput" placeholder="بحث بالحي أو المدينة..." class="select-sm" style="min-width:180px; padding:4px 8px;" />
+      </div>
+
+      <!-- Districts Table -->
+      <div style="max-height: 420px; overflow-y: auto; border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
+        <table class="report-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:right;">
+          <thead style="position:sticky; top:0; background:#1e293b; z-index:2;">
+            <tr>
+              <th style="padding:8px 10px; border-bottom:1px solid #334155;">الحي والمدينة</th>
+              <th style="padding:8px 10px; border-bottom:1px solid #334155;">الحالة</th>
+              <th style="padding:8px 10px; border-bottom:1px solid #334155;">السبب التقني للحجب</th>
+              <th style="padding:8px 10px; border-bottom:1px solid #334155;">الإجراء التصحيحي المطلوب</th>
+            </tr>
+          </thead>
+          <tbody id="unassessedTableBody">
+            <tr><td colspan="4" style="text-align:center; padding:20px; color:#94a3b8;">جاري فحص وتدقيق الأحياء...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+        <button id="downloadUnassessedReportBtn" class="small-btn">تنزيل التقرير التدقيقي JSON 📥</button>
+        <button type="button" id="closeUnassessedReportActionBtn" class="cancel-btn">إغلاق</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
