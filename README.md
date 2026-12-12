@@ -26,7 +26,7 @@
 
 ## وثائق المشروع
 
-ابدأ من [فهرس المعرفة](docs/knowledge/00-index.md)، ثم راجع [متطلبات المنتج](docs/knowledge/product-requirements.md) و[خطة الوكيل](docs/knowledge/agent-plan.md). إرشادات الوكلاء في [AGENTS.md](AGENTS.md) و[CLAUDE.md](CLAUDE.md).
+ابدأ من [فهرس المعرفة](docs/knowledge/00-index.md)، ثم راجع [متطلبات المنتج](docs/knowledge/product-requirements.md) و[خطة الوكيل](docs/knowledge/agent-plan.md). إرشادات الوكلاء في [AGENTS.md](AGENTS.md).
 
 لتقييم توجيه الوكيل محلياً دون طلبات إلى خدمات الخرائط: `uv run district-agent-eval --model qwen3.5:9b`. وصف مجموعة v1 وخط الأساس في [معيار الوكيل](docs/knowledge/agent-benchmark-v1.md).
 
@@ -71,7 +71,7 @@ uv run district-agent --badge-agent-benchmark ollama            # نفس الح�
 
 ## تشغيل النموذج الأولي محلياً
 
-يتطلب Python 3.11+ و[Ollama](https://ollama.com/). النموذج الافتراضي `qwen3.5:9b` موجود مسبقاً في بيئة التطوير هذه (حجمه نحو 6.6GB)؛ على جهاز آخر نزّله محلياً.
+يتطلب Python 3.11+ و[Ollama](https://ollama.com/) عند استخدام النموذج المحلي. النموذج الافتراضي `qwen3.5:9b`؛ نزّله عبر Ollama إن لم يكن متاحاً لديك.
 
 ```powershell
 uv sync --group dev
