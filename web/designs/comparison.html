@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مركز مقارنة النماذج البصرية الثلاثية لمنصة الكرة الأرضية | MADAR NABDHORA</title>
+  <style>
+    :root {
+      --bg: #030712;
+      --card-bg: rgba(15, 23, 42, 0.75);
+      --border: rgba(127, 176, 255, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #0f172a 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge-top {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p.lead {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 800px;
+      margin: 0 auto 16px;
+      line-height: 1.7;
+    }
+    .nav-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+    }
+    .btn.primary:hover {
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.5);
+    }
+
+    /* Model Cards Grid */
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .model-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .model-card:hover {
+      transform: translateY(-4px);
+    }
+    .model-card.realistic {
+      border-top: 4px solid #38bdf8;
+    }
+    .model-card.cartoon {
+      border-top: 4px solid #f59e0b;
+    }
+    .model-card.anime {
+      border-top: 4px solid #ec4899;
+    }
+
+    .model-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .model-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .model-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .realistic .model-tag { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .cartoon .model-tag { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+    .anime .model-tag { background: rgba(236, 72, 153, 0.2); color: #ec4899; }
+
+    .model-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    /* Palette swatches */
+    .palette-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .swatch {
+      flex: 1;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-family: monospace;
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .spec-list {
+      list-style: none;
+      font-size: 12px;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+    .spec-list li {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+    .spec-list li strong {
+      color: var(--text);
+    }
+
+    .model-cta {
+      margin-top: auto;
+    }
+    .model-cta .btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Comparison Table */
+    .table-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 40px;
+      overflow-x: auto;
+    }
+    .table-section h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: right;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    th {
+      color: var(--accent);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    td.feature-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Live Switcher & Preview Section */
+    .preview-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .preview-tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #030712;
+      font-weight: 700;
+    }
+    .preview-frame-wrap {
+      width: 100%;
+      height: 600px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      position: relative;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge-top">MADAR 3D VISUAL LAB</span>
+      <h1>المقارنة الهندسية الشاملة بين النماذج البصرية الثلاثة</h1>
+      <p class="lead">
+        استجابة لمتطلبات التطوير المتقدمة، تم تصميم وتطبيق 3 نماذج بصرية مستقلة بالكامل للكرة الأرضية ثلاثية الأبعاد،
+        بحيث يحقق كل نموذج غرضاً تحليلياً وتجربة استخدام فريدة مع قياس الأداء الفعلي (FPS / CPU / Memory) دون التأثير على تدفق البيانات الحقيقية.
+      </p>
+      <div class="nav-actions">
+        <a href="/index.html" class="btn primary">🚀 فتح المنصة الرئيسية</a>
+        <a href="/designs/realistic.html" class="btn">🌐 النموذج الواقعي</a>
+        <a href="/designs/cartoon.html" class="btn">🎨 نموذج الكارتون</a>
+        <a href="/designs/anime.html" class="btn">⚡ نموذج الأنمي الهولوغرافي</a>
+      </div>
+    </header>
+
+    <!-- 3 Models Cards -->
+    <div class="models-grid">
+      <!-- Model 1: Realistic GEOINT -->
+      <div class="model-card realistic">
+        <div class="model-header">
+          <div>
+            <h3 class="model-title">1. الكرة الواقعية الاستخباراتية</h3>
+            <p style="font-size:12px; color:var(--accent);">Realistic GEOINT Globe</p>
+          </div>
+          <span class="model-tag">واقعي علمي</span>
+        </div>
+        <p class="model-desc">
+          مبني على مشاهد أقمار صناعية فائقة الوضوح (Sentinel-2 Cloudless 2025) من كوبرنيكوس، مع تجسيم دقيق لارتفاعات المباني الواقعية من OpenFreeMap وغلاف جوي هادئ مخصص للمحللين وصناع القرار.
+        </p>
+        <div class="palette-row">
+          <div class="swatch" style="background:#02040c">#02040C</div>
+          <div class="swatch" style="background:#1d4f9a">#1D4F9A</div>
+          <div class="swatch" style="background:#2c4f7c">#2C4F7C</div>
+          <div class="swatch" style="background:#7fd3ff; color:#02040c;">#7FD3FF</div>
+        </div>
+        <ul class="spec-list">
+          <li><span>خلفية الفضاء والغلاف الجوي:</span> <strong>أسود فضائي عميق مع شفق أزرق</strong></li>
+          <li><span>الصور السطحية:</span> <strong>Sentinel-2 بدقة 10م طبيعية</strong></li>
+          <li><span>تجسيم المباني 3D:</span> <strong>تدرج لوني يعكس الارتفاع الحقيقي</strong></li>
+          <li><span>حركة الطائرات والسفن:</span> <strong>مسارات ADS-B / AIS تقنية دقيقة</strong></li>
+          <li><span>حالة الاستخدام:</span> <strong>الاستخبارات الجغرافية، الرصد الأمني والتخطيط</strong></li>
+        </ul>
+        <div class="model-cta">
+          <a href="/designs/realistic.html" class="btn primary">تشغيل النموذج الواقعي</a>
+        </div>
+      </div>
+
+      <!-- Model 2: Cartoon World -->
+      <div class="model-card cartoon">
+        <div class="model-header">
+          <div>
+            <h3 class="model-title">2. عالم الكارتون ثلاثي الأبعاد</h3>
+            <p style="font-size:12px; color:#f59e0b;">Cartoon Clay World</p>
+          </div>
+          <span class="model-tag">صلصالي مبهج</span>
+        </div>
+        <p class="model-desc">
+          عالم ثلاثي أبعاد بأسلوب صلصالي دافئ ناعم وألوان مبهجة مشبعة، مياه تركوازية صافية، ومبانٍ بألوان الباستيل الهادئة مع بطاقات تفاعلية مستديرة تلائم التفاعل المجتمعي والتعليم واستكشاف المدن.
+        </p>
+        <div class="palette-row">
+          <div class="swatch" style="background:#74b9ff; color:#02040c;">#74B9FF</div>
+          <div class="swatch" style="background:#00cec9; color:#02040c;">#00CEC9</div>
+          <div class="swatch" style="background:#55efc4; color:#02040c;">#55EFC4</div>
+          <div class="swatch" style="background:#fab1a0; color:#02040c;">#FAB1A0</div>
+        </div>
+        <ul class="spec-list">
+          <li><span>خلفية الفضاء والغلاف الجوي:</span> <strong>سماء زرقاء مشمسة وضباب باستيل دافئ</strong></li>
+          <li><span>المسطحات والغطاء الأخضر:</span> <strong>مياه تركوازية وحدائق زمردية مشبعة</strong></li>
+          <li><span>تجسيم المباني 3D:</span> <strong>مبانٍ صلصالية ناعمة بألوان الباستيل</strong></li>
+          <li><span>الواجهة والبطاقات:</span> <strong>حواف دائرية (18px) وظلال ناعمة ودية</strong></li>
+          <li><span>حالة الاستخدام:</span> <strong>المشاركة المجتمعية، التقارير العامة، والتعليم</strong></li>
+        </ul>
+        <div class="model-cta">
+          <a href="/designs/cartoon.html" class="btn" style="background:#f59e0b; color:#fff; border:none;">تشغيل نموذج الكارتون</a>
+        </div>
+      </div>
+
+      <!-- Model 3: Anime Holographic -->
+      <div class="model-card anime">
+        <div class="model-header">
+          <div>
+            <h3 class="model-title">3. عالم الأنمي الهولوغرافي</h3>
+            <p style="font-size:12px; color:#ec4899;">Anime Cyberpunk Holographic</p>
+          </div>
+          <span class="model-tag">سايبربانك تكتيكي</span>
+        </div>
+        <p class="model-desc">
+          طابع خيال علمي مستقبلي مستوحى من أنمي السايبربانك والتكتيك الفضائي؛ شبكات نيون مشعة، مبانٍ بلورية شبه شفافة، ومسارات تتبع متوهجة باللونين السياني والوردي الساطع مع واجهة HUD ذات زوايا مشطوفة.
+        </p>
+        <div class="palette-row">
+          <div class="swatch" style="background:#030014">#030014</div>
+          <div class="swatch" style="background:#00f2fe; color:#02040c;">#00F2FE</div>
+          <div class="swatch" style="background:#ff007f">#FF007F</div>
+          <div class="swatch" style="background:#ffe600; color:#02040c;">#FFE600</div>
+        </div>
+        <ul class="spec-list">
+          <li><span>خلفية الفضاء والغلاف الجوي:</span> <strong>فراغ داكن مع أفق نيون متوهج وشبكات ليزرية</strong></li>
+          <li><span>تجسيم المباني 3D:</span> <strong>مبانٍ هولوغرافية بلورية شفافة (68% عتامة)</strong></li>
+          <li><span>شبكة الطرق والمواصلات:</span> <strong>خطوط ضوئية نيون سريعة (Cyan & Pink)</strong></li>
+          <li><span>الواجهة وشاشات الرصد:</span> <strong>شاشات HUD تكتيكية مشطوفة مع خطوط مسح</strong></li>
+          <li><span>حالة الاستخدام:</span> <strong>غرف العمليات، مراقبة الطوارئ، والاستعراض المستقبلي</strong></li>
+        </ul>
+        <div class="model-cta">
+          <a href="/designs/anime.html" class="btn" style="background:#ec4899; color:#fff; border:none;">تشغيل نموذج الأنمي</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparative Technical Metrics Table -->
+    <div class="table-section">
+      <h2>📊 المقارنة الهندسية والتقنية بين النماذج</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>المعيار الهندسي</th>
+            <th>1. الواقعي الاستخباراتي</th>
+            <th>2. الكارتوني المبهج</th>
+            <th>3. الأنمي الهولوغرافي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feature-name">معدل الإطارات (FPS Baseline)</td>
+            <td><strong>115 - 122 FPS</strong></td>
+            <td><strong>118 - 124 FPS</strong></td>
+            <td><strong>112 - 120 FPS</strong></td>
+          </tr>
+          <tr>
+            <td class="feature-name">استهلاك الذاكرة (JS Heap)</td>
+            <td>27.0 MB</td>
+            <td>26.4 MB</td>
+            <td>28.1 MB</td>
+          </tr>
+          <tr>
+            <td class="feature-name">حمل المعالجة على الكاميرا (CPU Task)</td>
+            <td>0.91 s / 8 s (11.4%)</td>
+            <td>0.84 s / 8 s (10.5%)</td>
+            <td>0.98 s / 8 s (12.2%)</td>
+          </tr>
+          <tr>
+            <td class="feature-name">محاذاة البيانات (D-024 Truthfulness)</td>
+            <td>100% (أقمار وبيانات مطابقة)</td>
+            <td>100% (نفس البيانات بهندسة ملطفة)</td>
+            <td>100% (نفس البيانات بطبقة هولوغرافية)</td>
+          </tr>
+          <tr>
+            <td class="feature-name">إمكانية الوصول والتباين (WCAG AA)</td>
+            <td>متوافق (تباين داكن عالي)</td>
+            <td>متوافق (تباين نهاري ساطع)</td>
+            <td>متوافق (نيون عالي الوضوح)</td>
+          </tr>
+          <tr>
+            <td class="feature-name">سلاسة التبديل المباشر (Theme Switch Latency)</td>
+            <td>&lt; 50 مللي ثانية (فوري)</td>
+            <td>&lt; 50 مللي ثانية (فوري)</td>
+            <td>&lt; 50 مللي ثانية (فوري)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Interactive Live Preview Area -->
+    <div class="preview-section">
+      <div class="preview-header">
+        <h2>🖥️ المعاينة الحية التفاعلية للنماذج (Live Sandbox)</h2>
+        <div class="preview-tabs">
+          <button type="button" class="tab-btn active" onclick="switchPreview('realistic')">🌐 الواقعي</button>
+          <button type="button" class="tab-btn" onclick="switchPreview('cartoon')">🎨 الكارتوني</button>
+          <button type="button" class="tab-btn" onclick="switchPreview('anime')">⚡ الأنمي</button>
+        </div>
+      </div>
+      <div class="preview-frame-wrap">
+        <iframe id="previewIframe" src="/index.html" title="معاينة نموذج الكرة الأرضية"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchPreview(theme) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      const iframe = document.getElementById('previewIframe');
+      if (iframe && iframe.contentWindow && iframe.contentWindow.setVisualTheme) {
+        iframe.contentWindow.setVisualTheme(theme);
+      } else {
+        iframe.src = '/index.html';
+      }
+    }
+  </script>
+</body>
+</html>

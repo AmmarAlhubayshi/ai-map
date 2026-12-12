@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>عالم الأنمي الهولوغرافي (Anime Cyberpunk Holographic)</title>
+  <script>
+    try {
+      const PREF_KEY = "district-intelligence.view-preferences.v1";
+      let prefs = {};
+      try {
+        const raw = localStorage.getItem(PREF_KEY);
+        if (raw) prefs = JSON.parse(raw)?.preferences || {};
+      } catch (e) {}
+      prefs.visualTheme = "anime";
+      localStorage.setItem(PREF_KEY, JSON.stringify({ version: 1, preferences: prefs }));
+    } catch (e) {}
+    window.location.replace("/index.html");
+  </script>
+</head>
+<body>
+  <p>جارٍ تحميل نموذج الأنمي الهولوغرافي والسايبربانك...</p>
+</body>
+</html>
