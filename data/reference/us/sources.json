@@ -1,0 +1,118 @@
+{
+  "catalog_version": "us-source-catalog-v1",
+  "scope": "United States national source map; catalog only, no national observations collected",
+  "last_reviewed": "2026-10-12",
+  "geography_policy": "Use a locally authoritative neighborhood boundary when available. Otherwise label Census tract/block group as a statistical proxy, not a neighborhood. Record vintage, CRS, boundary source, and crosswalk uncertainty.",
+  "sources": [
+    {
+      "id": "census_acs_5y",
+      "name": "U.S. Census American Community Survey 5-year data",
+      "url": "https://www.census.gov/data/developers/data-sets/acs-5year.html",
+      "publisher": "U.S. Census Bureau",
+      "supports": ["housing_cost", "population_denominator", "demographic_context", "health_access_context", "education_context"],
+      "geography": "Tables vary; many estimates are available to block group or tract.",
+      "caveats": ["Survey estimates have margins of error and release periods.", "Do not use protected characteristics as neighborhood-quality weights or proxies.", "Do not compare incompatible vintages or geographies without a documented method."],
+      "readiness": "cataloged_not_ingested"
+    },
+    {
+      "id": "census_tiger_line",
+      "name": "TIGER/Line geographic boundary files",
+      "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-geodatabase-file.html",
+      "publisher": "U.S. Census Bureau",
+      "supports": ["tract_and_block_group_geometry", "spatial_join_framework"],
+      "geography": "Nationwide statistical and administrative geographies; not a canonical neighborhood catalog.",
+      "caveats": ["Record file vintage and geometry changes.", "A tract is a statistical proxy, never silently rename it a neighborhood."],
+      "readiness": "cataloged_not_ingested"
+    },
+    {
+      "id": "usgs_naip",
+      "name": "National Agriculture Imagery Program imagery services",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+      "publisher": "USGS / USDA Farm Service Agency",
+      "supports": ["vegetation_canopy", "building_footprint_pattern", "impervious_surface_pattern", "street_network_pattern", "large_open_space_pattern"],
+      "geography": "Coverage and acquisition dates vary by place and image vintage.",
+      "caveats": ["NAIP is aerial imagery, not satellite imagery.", "Per-image service metadata, acquisition date, license/attribution, resolution, and footprint must be checked before use.", "Aerial imagery cannot establish crime, service quality, sidewalk condition, or resident experience."],
+      "readiness": "cataloged_not_ingested"
+    },
+    {
+      "id": "usgs_naip_dictionary",
+      "name": "NAIP data dictionary",
+      "url": "https://www.usgs.gov/centers/eros/science/national-agriculture-imagery-program-naip-data-dictionary",
+      "publisher": "U.S. Geological Survey",
+      "supports": ["imagery_metadata_interpretation"],
+      "geography": "Applies to NAIP product metadata.",
+      "caveats": ["Metadata definitions do not themselves prove a given tile's date, resolution, or license."],
+      "readiness": "cataloged"
+    },
+    {
+      "id": "sentinel_2",
+      "name": "Copernicus Sentinel-2",
+      "url": "https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2",
+      "publisher": "European Union / Copernicus",
+      "supports": ["vegetation_and_land_cover_patterns", "water_surface_patterns", "change_detection"],
+      "geography": "Global land coverage subject to product availability and cloud conditions.",
+      "caveats": ["Bands have 10/20/60 m spatial resolution; not suitable for individual sidewalks, storefronts, or parcels.", "Record acquisition date, band, cloud/shadow mask, processing level, and pixel scale."],
+      "readiness": "cataloged_not_ingested"
+    },
+    {
+      "id": "fbi_nibrs_ucr",
+      "name": "FBI Uniform Crime Reporting / NIBRS resources",
+      "url": "https://www.fbi.gov/how-we-can-help-you/more-fbi-services-and-information/ucr/nibrs",
+      "publisher": "Federal Bureau of Investigation",
+      "supports": ["safety_reported_incidents_only"],
+      "geography": "Agency participation and geographic granularity vary.",
+      "caveats": ["Reported incidents are not all incidents or perceived safety.", "Audit agency coverage, reporting breaks, offense definitions, geocoding, privacy, and population denominators before any comparison."],
+      "readiness": "cataloged_not_ingested"
+    },
+    {
+      "id": "epa_aqs",
+      "name": "Air Quality System",
+      "url": "https://www.epa.gov/aqs",
+      "publisher": "U.S. Environmental Protection Agency",
+      "supports": ["environment_air_quality_when_monitored", "daily_comfort_environmental_exposure"],
+      "geography": "Monitor locations; spatial coverage is uneven and does not imply neighborhood-wide measurement.",
+      "caveats": ["Preserve monitor location, pollutant, time window, QA/QC status, and missingness.", "Do not interpolate to a neighborhood without a validated method."],
+      "readiness": "cataloged_not_ingested"
+    },
+    {
+      "id": "usgs_padus",
+      "name": "Protected Areas Database of the United States",
+      "url": "https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview",
+      "publisher": "U.S. Geological Survey",
+      "supports": ["park_and_protected_land_inventory_context"],
+      "geography": "Nationwide inventory with local completeness and public-access limitations.",
+      "caveats": ["Protected status does not prove public access or pedestrian access.", "Validate against local park agencies and access routes."],
+      "readiness": "cataloged_not_ingested"
+    },
+    {
+      "id": "fta_ntd",
+      "name": "National Transit Database",
+      "url": "https://www.transit.dot.gov/ntd",
+      "publisher": "Federal Transit Administration",
+      "supports": ["transit_system_context", "mobility"],
+      "geography": "Agency/system reporting; not necessarily stop-level service frequency or neighborhood accessibility.",
+      "caveats": ["Use stop/route schedules and service hours from authoritative local feeds for access calculations.", "Check reporting period and agency coverage."],
+      "readiness": "cataloged_not_ingested"
+    },
+    {
+      "id": "openstreetmap",
+      "name": "OpenStreetMap data",
+      "url": "https://www.openstreetmap.org/copyright",
+      "publisher": "OpenStreetMap contributors",
+      "supports": ["street_network_context", "service_location_candidates", "parks_candidates"],
+      "geography": "Global, community-maintained coverage varies by location and feature.",
+      "caveats": ["Use as a dated, licensed, completeness-audited auxiliary source, not proof that unrecorded features do not exist.", "Respect attribution, ODbL, service usage policies, and rate limits."],
+      "readiness": "cataloged_not_ingested"
+    }
+  ],
+  "rubric_mapping": {
+    "basic_services": ["authoritative local service registries", "OSM candidate inventory with completeness audit", "pedestrian routing network", "population grid or compatible Census estimates"],
+    "mobility": ["local GTFS or authoritative schedules", "pedestrian network and crossings", "barriers, slope, accessibility audit", "population-weighted network analysis"],
+    "environment_green": ["NAIP or Sentinel-2 for supported land-cover features", "local verified public-access park inventory", "EPA AQS with monitor coverage caveats"],
+    "safety": ["FBI/UCR/NIBRS or authoritative local incident records after harmonization; never imagery-derived"],
+    "daily_comfort": ["validated heat/noise/congestion measurements or models with time and spatial coverage"],
+    "housing_cost": ["ACS estimates and local official housing data with margins of error, period, and household denominator"],
+    "urban_planning": ["validated street network, intersections, and land-use data with locally valid benchmark"]
+  },
+  "scoring_status": "No national criterion is calibrated by this catalog. Cataloging a source is not collecting, validating, or analyzing its data."
+}
