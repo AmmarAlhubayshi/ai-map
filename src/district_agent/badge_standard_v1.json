@@ -1,0 +1,49 @@
+{
+  "version": "di-badges-v1",
+  "status": "preliminary_not_calibrated",
+  "summary": "Preliminary access indicators only. The 300/500/800 m distances are inspired by public guidance, but this prototype measures sampled neighborhood land area using straight-line distance, not population or walk-network access. The 90/75/50% tiers are project proposals, not official thresholds or certifications, and are not locally calibrated. Missing map data never means absence on the ground.",
+  "tiers": [
+    {"id": "gold", "label": "ذهبي", "min_share": 90},
+    {"id": "silver", "label": "فضي", "min_share": 75},
+    {"id": "bronze", "label": "برونزي", "min_share": 50}
+  ],
+  "min_features_for_negative": 5,
+  "badges": [
+    {
+      "id": "health_access", "label": "صحة قريبة", "icon": "✚", "criterion": "basic_services",
+      "indicator": "health", "radius_m": 800,
+      "reference": "Inspired by 15-minute-city proximity measures. Prototype uses an 800 m straight-line radius and neighborhood-area samples, not walking-network or population access."
+    },
+    {
+      "id": "education_access", "label": "تعليم قريب", "icon": "✎", "criterion": "basic_services",
+      "indicator": "education", "radius_m": 800,
+      "reference": "Inspired by neighborhood proximity measures. Prototype uses an 800 m straight-line radius and neighborhood-area samples; it does not establish walking access or LEED compliance."
+    },
+    {
+      "id": "daily_needs", "label": "احتياجات يومية", "icon": "◍", "criterion": "basic_services",
+      "indicator": "food", "radius_m": 800,
+      "reference": "Inspired by daily-needs proximity measures. Prototype uses an 800 m straight-line radius, not a 10-minute walk-network calculation."
+    },
+    {
+      "id": "transit_access", "label": "نقل عام قريب", "icon": "⇆", "criterion": "mobility",
+      "indicator": "transit", "radius_m": 500,
+      "reference": "Inspired by SDG 11.2.1's 500 m reference for low-capacity transit (https://unstats.un.org/sdgs/metadata/files/Metadata-11-02-01.pdf). This prototype does not calculate the official indicator: it lacks population denominators and walking-network distance."
+    },
+    {
+      "id": "green_access", "label": "أخضر قريب", "icon": "❦", "criterion": "environment_green",
+      "indicator": "parks", "radius_m": 300,
+      "reference": "Inspired by WHO Europe (2016) guidance on 300 m proximity (https://www.who.int/europe/publications/i/item/WHO-EURO-2016-3352-43111-60341). This prototype does not apply the WHO population denominator or minimum park-size criteria."
+    },
+    {
+      "id": "complete_neighbourhood", "label": "حي متكامل", "icon": "◎", "criterion": "basic_services",
+      "composite": ["health_access", "education_access", "daily_needs", "transit_access", "green_access"],
+      "composite_rule": "gold when all five component badges are at least silver; silver when four are; bronze when three are.",
+      "reference": "Composite of the five access badges, in the spirit of the 15-minute city."
+    },
+    {
+      "id": "mapping_completeness", "label": "خريطة مكتملة", "icon": "▦", "criterion": "data_quality",
+      "data_rule": "gold when all five indicators have at least 5 mapped features inside the boundary; silver four; bronze three.",
+      "reference": "Data-quality badge in the spirit of ohsome-quality-api: a weak map weakens every other conclusion."
+    }
+  ]
+}

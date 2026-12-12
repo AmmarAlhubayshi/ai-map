@@ -1,0 +1,67 @@
+{
+  "version": "global-v0.1",
+  "title": "Evidence-first neighborhood assessment",
+  "scoring_scale": "0-100 only after indicator-specific calibration",
+  "aggregate_formula": "sum(weight * criterion_score) / sum(eligible_weights)",
+  "coverage_formula": "sum(eligible_weights) / sum(all_weights) * 100",
+  "publish_threshold_percent": 80,
+  "benchmark_policy": "Use a documented, versioned reference cohort. Cross-region comparisons are not valid unless source, period, definitions, and cohort are compatible.",
+  "criteria": [
+    {
+      "id": "daily_services",
+      "label": "Daily services",
+      "weight": 25,
+      "direction": "higher_access_is_better",
+      "indicator": "population_share_within_10_min_walk_of_selected_daily_services",
+      "required_evidence": ["verified_service_locations", "pedestrian_network", "population_grid"],
+      "status": "not_calibrated"
+    },
+    {
+      "id": "walkability",
+      "label": "Walkability and street connectivity",
+      "weight": 25,
+      "direction": "higher_safe_connected_access_is_better",
+      "indicator": "validated_pedestrian_connectivity_and_intersection_access",
+      "required_evidence": ["pedestrian_network", "crossing_or_barrier_data", "validated_method"],
+      "status": "not_calibrated"
+    },
+    {
+      "id": "public_transport",
+      "label": "Public transport access",
+      "weight": 15,
+      "direction": "higher_reliable_access_is_better",
+      "indicator": "population_share_within_walk_threshold_of_service_with_frequency_data",
+      "required_evidence": ["stops_or_stations", "routes", "service_frequency", "pedestrian_network"],
+      "status": "not_calibrated"
+    },
+    {
+      "id": "green_space",
+      "label": "Public green space access",
+      "weight": 15,
+      "direction": "higher_public_access_is_better",
+      "indicator": "population_share_within_10_min_walk_of_verified_public_green_space",
+      "required_evidence": ["verified_public_green_space", "pedestrian_network", "population_grid"],
+      "status": "not_calibrated"
+    },
+    {
+      "id": "urban_context",
+      "label": "Urban context and service mix",
+      "weight": 10,
+      "direction": "balanced_mix_is_better_when_supported",
+      "indicator": "validated_land_use_mix_or_daily_destinations_diversity",
+      "required_evidence": ["land_use_or_verified_destination_categories", "validated_method"],
+      "status": "not_calibrated"
+    },
+    {
+      "id": "environmental_comfort",
+      "label": "Environmental comfort",
+      "weight": 10,
+      "direction": "lower_exposure_is_better",
+      "indicator": "time_matched_heat_air_quality_and_noise_exposure_where_available",
+      "required_evidence": ["representative_environmental_measurements", "time_window", "spatial_coverage"],
+      "status": "not_calibrated"
+    }
+  ],
+  "excluded_until_validated": ["crime_or_safety", "housing_cost_or_value", "school_quality"],
+  "missing_data_policy": "Missing evidence is unscored, never zero. Show coverage separately."
+}

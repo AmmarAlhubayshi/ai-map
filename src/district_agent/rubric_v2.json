@@ -1,0 +1,43 @@
+{
+  "version": "global-v0.2",
+  "title": "Global evidence-first neighborhood assessment",
+  "scoring_scale": "0-100 only after indicator-specific calibration",
+  "aggregate_formula": "sum(weight * criterion_score) / sum(eligible_weights)",
+  "coverage_formula": "sum(eligible_weights) / sum(all_weights) * 100",
+  "publish_threshold_percent": 80,
+  "benchmark_policy": "Use documented, versioned reference cohorts and fixed thresholds. Cross-region comparisons require compatible definitions, reporting, sources, time windows, and denominators.",
+  "criteria": [
+    {"id": "basic_services", "label": "Basic services", "weight": 20, "direction": "higher_population_weighted_access_is_better", "subindicators": ["healthcare access", "schools access without school rankings", "daily shops and food", "other essential daily services"], "indicator": "population_weighted_network_access_to_verified_daily_services", "required_evidence": ["verified_service_locations", "pedestrian_network", "population_grid", "coverage_audit"], "status": "not_calibrated"},
+    {"id": "mobility", "label": "Mobility and accessibility", "weight": 20, "direction": "higher_reliable_access_and_connectivity_is_better", "subindicators": ["walkability and street connectivity", "public transport access, frequency and service hours", "barriers, crossings, slope and accessibility"], "indicator": "population_weighted_accessibility_and_network_connectivity", "required_evidence": ["pedestrian_network", "transit_stops_routes_frequency_and_hours", "crossings_and_barriers", "population_grid", "validated_method"], "status": "not_calibrated"},
+    {"id": "environment_green", "label": "Environment and green space", "weight": 15, "direction": "higher_access_and_lower_exposure_are_better", "subindicators": ["publicly accessible parks and green space", "measured vegetation/land cover", "air quality when monitored or validated"], "indicator": "population_weighted_park_access_and_validated_environmental_measures", "required_evidence": ["verified_public_access", "pedestrian_network", "population_grid", "dated_remote_sensing_or_monitoring", "cloud_and_resolution_metadata"], "status": "not_calibrated"},
+    {"id": "safety", "label": "Safety evidence", "weight": 15, "direction": "lower_comparable_population_adjusted_reported_incident_rate_is_better", "subindicators": ["officially reported incidents by published category", "reporting and geocoding coverage", "optional representative perceived-safety survey shown separately"], "indicator": "standardized_defined_offense_rate_per_1000_residents_over_fixed_window", "required_evidence": ["official_incident_data", "stable_offense_taxonomy", "geocoding_quality", "population_denominator", "reporting_coverage_and_breaks", "privacy_review"], "status": "not_calibrated", "limitations": ["Reported incidents are not all incidents and are not direct measures of perceived safety.", "Police activity, enforcement intensity, and reporting access can affect recorded counts.", "Do not compare across jurisdictions or reporting-standard changes without harmonization.", "Satellite images must never be used to infer crime or personal safety."]},
+    {"id": "daily_comfort", "label": "Daily comfort and convenience", "weight": 10, "direction": "lower_measured_exposure_and_congestion_is_better", "subindicators": ["noise", "heat exposure", "congestion", "daily convenience not already counted under basic services or mobility"], "indicator": "time_matched_population_weighted_noise_heat_and_congestion_exposure", "required_evidence": ["representative_measurements_or_validated_models", "time_window", "spatial_coverage", "population_grid"], "status": "not_calibrated"},
+    {"id": "housing_cost", "label": "Housing and affordability", "weight": 10, "direction": "lower_local_housing_cost_burden_is_better", "subindicators": ["rent or ownership costs relative to local household income", "housing availability and stability when reliable data exist"], "indicator": "local_housing_cost_burden_using_compatible_period_and_household_denominator", "required_evidence": ["official_housing_cost_data", "local_income_data", "common_geography_and_period", "uncertainty_and_sample_quality"], "status": "not_calibrated", "limitations": ["Do not compare raw rents across countries without local income, currency, cost context, and compatible definitions."]},
+    {"id": "urban_planning", "label": "Urban planning and built environment", "weight": 10, "direction": "context_validated_network_and_land_use_quality_is_better", "subindicators": ["intersection density", "land-use mix", "measured street-network quality"], "indicator": "validated_intersection_land_use_and_street_network_measures", "required_evidence": ["validated_network_and_land_use_data", "spatial_resolution", "contextual_benchmark", "validated_method"], "status": "not_calibrated"}
+  ],
+  "quality_of_life_profile": {
+    "policy": "Multidimensional profile only; no overlapping second aggregate score without a validated local framework and representative survey data.",
+    "dimensions": [
+      {"id": "health", "label": "Health and access to care", "status": "not_calibrated"},
+      {"id": "education_and_skills", "label": "Education and skills", "status": "not_calibrated"},
+      {"id": "housing_and_material_conditions", "label": "Housing and material conditions", "status": "not_calibrated"},
+      {"id": "environment", "label": "Environmental quality", "status": "not_calibrated"},
+      {"id": "safety_and_perceived_safety", "label": "Recorded and perceived safety, separately", "status": "not_calibrated"},
+      {"id": "social_connections", "label": "Social connections and community support", "status": "not_calibrated"},
+      {"id": "civic_engagement", "label": "Civic participation and voice", "status": "not_calibrated"},
+      {"id": "subjective_wellbeing", "label": "Subjective well-being and life satisfaction", "status": "not_calibrated"},
+      {"id": "time_and_mobility", "label": "Time use and mobility access", "status": "not_calibrated"}
+    ]
+  },
+  "map_analysis": {
+    "neighborhood_boundary_source": "Use a cited official or otherwise authoritative boundary where available; disclose administrative boundaries versus locally used neighborhood names.",
+    "satellite_policy": "Use properly licensed current imagery as a visual basemap and open remote-sensing products for validated land-cover/vegetation analysis. Preserve capture date, resolution, cloud mask, processing method, license, and boundary overlay.",
+    "permitted_satellite_inferences": ["broad vegetation and land-cover patterns at supported resolution", "documented land-cover change"],
+    "prohibited_satellite_inferences": ["crime or safety", "service quality or opening status", "resident wellbeing", "street-level accessibility beyond sensor resolution"],
+    "spatial_resolution_warning": "Sentinel-2 10 m bands support neighborhood-scale land and vegetation patterns, not individual sidewalks, storefronts, crime events, or household conditions."
+  },
+  "excluded_until_validated": ["school_quality_as_a_school_ranking", "individual_risk_or_personalized_safety_predictions", "satellite-derived_safety_or_service_quality"],
+  "missing_data_policy": "Missing evidence is unscored, never zero. Show criterion coverage, source coverage, recency, and uncertainty separately.",
+  "fairness_policy": "Do not use race, ethnicity, income, disability, or other protected/population attributes as direct score weights or proxies for neighborhood quality. Audit coverage and errors across geographies and population groups where lawful and privacy-protective.",
+  "uncertainty_policy": "Publish uncertainty intervals or sensitivity bands once measurement error and benchmark distributions are validated; do not label evidence coverage as confidence."
+}
